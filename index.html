@@ -66,6 +66,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .tiles small{display:block;font-size:14px;font-weight:500;color:#b9bdc0;margin-bottom:5px}
 .go{width:100%;min-height:62px;font-size:28px;font-weight:900;margin-top:10px;background:var(--red);transition:transform .1s}.go:active{transform:scale(.97)}
 .tools{display:flex;gap:8px;margin-top:8px}.tools button{flex:1 1 auto;background:none;font-size:15px;color:#d5d7d9;padding:0 4px}
+.tight .road.home{padding:18px 14px 8px}.tight #pick button{height:42px}.tight #nm{font-size:22px}.tight #nm small{font-size:14px}.tight .duo{margin-top:6px}.tight .duo button{height:50px}.tight .tiles button{height:46px}.tight .tiles small{margin-bottom:2px}.tight .home .two .go{min-height:50px;margin-top:6px;font-size:24px}.tight .tools{margin-top:0}.tight .tools button{min-height:40px}
+.tight #logo{width:43%!important;margin-top:38px!important}
 .note{font-size:15px;margin:6px 0 0;text-align:center}
 .land #menu{display:block}.land #logo{position:absolute;left:max(26px,env(safe-area-inset-left));top:58px;margin:0;width:min(34%,370px)}
 .land .road.home{position:absolute;right:0;top:0;bottom:0;width:min(46%,440px);display:flex;flex-direction:column;justify-content:center;padding:18px 22px 18px 34px;border-top:0;border-left:5px solid #f6f4ee;background:repeating-linear-gradient(#f6f4ee 0 22px,#0000 22px 40px) 11px 0/3px 100% no-repeat,#17181a}
@@ -88,7 +90,8 @@ h2{margin:0;font-weight:900;font-size:34px;line-height:1}
 #res table{width:100%;border-collapse:collapse;margin:10px 0 0;font-variant-numeric:tabular-nums}#res td,#res th{padding:9px 6px;text-align:right;border-bottom:1px solid #ffffff2e}
 #res th{font-weight:500;font-size:15px;color:#b9bdc0}#res td:nth-child(2),#res th:nth-child(2){text-align:left}#res .me{font-weight:900;background:#ffffff1f}
 #res i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
-h2,.go,#nm,#msg,#pad b,.tiles button{font-family:"Pixelify Sans","Saira Condensed","Arial Narrow",Arial,sans-serif;font-weight:700}#nm small,#msg small,.tiles small{font-family:"Saira Condensed","Arial Narrow",Arial,sans-serif;font-weight:500}
+.go,#nm,#pad b,.tiles button{font-family:"Pixelify Sans","Saira Condensed","Arial Narrow",Arial,sans-serif;font-weight:700}#nm small,#msg small,.tiles small{font-family:"Saira Condensed","Arial Narrow",Arial,sans-serif;font-weight:500}
+#oLaps,#online [data-a=laps]{font-family:"Saira Condensed","Arial Narrow",Arial,sans-serif!important;font-weight:900!important;font-size:20px!important}
 #app button{border-radius:0}.go{box-shadow:inset 0 -6px #a81d18,inset 0 4px #ff6a5e}.two .alt{box-shadow:inset 0 -6px #1b1c1f,inset 0 4px #44474c}.tiles button,.sheet .item{box-shadow:inset 0 -4px #1b1c1f,inset 0 3px #3d4045}.sheet .road{border-radius:0!important}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .go{font-size:21px;padding:0 6px}.two .alt{background:#2a2c30}
 .short .sheet .road{padding:22px 16px 12px}.short .sheet .road{width:min(100%,520px)}.short #res td,.short #res th{padding:4px 6px}
@@ -651,7 +654,7 @@ function commentary(dt){sayWait-=dt;if(sayT>0&&(sayT-=dt)<=0)$('talk').classList
   if(me.slip>.35)comment('slip',{},.25*dt*8);
   if((topT-=dt)<0){topT=5+Math.random()*4;if(clock>5)Math.random()<.22?comment('los'):comment(pos==1?'kop':pos==NL?'laatste':'midden',{},.65)}}
 const hush=()=>{sayT=0;sayQ=null;sayWait=3;prevPos=0;topT=8;$('talk').classList.remove('on')};
-let steer=0;function hosts(out){const menu=mode=='menu',pc=menu?pose(cars[set.lane]):0,wide=W>H,sz=menu?(wide?2.2:1.62):17.5,ro=menu?.72:.3,Z=menu?25.2:-19,X=menu?pc.x-(pc.z-Z)*.95-.25:-24,happy=max(exc,menu?ss(0,.4,spin):0);
+let steer=0;function hosts(out){const menu=mode=='menu',pc=menu?pose(cars[set.lane]):0,wide=W>H,sz=menu?(wide?2.2:H<720?1.5:1.62):17.5,ro=menu?.72:.3,Z=menu?25.2:-19,X=menu?pc.x-(pc.z-Z)*.95-.25:-24,happy=max(exc,menu?ss(0,.4,spin):0);
   for(const k of[0,1]){const t=time+k*.37,sd=k?1:-1,laugh=happy>.15||sin(time*.8+k*1.9)>-.1,bob=abs(sin(t*(happy>.15?8:3.2)))*(happy>.15?.09:.014),sway=sin(time*1.6)*.045;
     const m=mm(mm(T(X,menu?-.06:FL,Z),RY(ro)),mm(S(sz),mm(T(sd*.215,bob,k?-.02:.02),RZ(sway+sin(t*2.1)*.02)))),P=hostM[k];out.push([P.body,m]);
     out.push([P.head[laugh&&sin(time*17+k*2)>-.55?1:0],mm(m,mm(T(0,.845+(laugh?abs(sin(time*8.5+k))*.008:0),.005),mm(RY(sin(time*.9+k*2.2)*.3-sd*.12),RZ(sin(time*1.7+k)*.07+sd*-.05))))]);
@@ -697,7 +700,7 @@ function sim(dt){if(paused)return;
   if(mode!='count')clock+=dt;for(const c of cars)if(!c.show)step(c,dt,mode!='count');exc=max(0,exc-dt*.45);
   const me=cars.find(c=>c.me);if(mode=='race'&&me&&me.end&&clock>me.end+2.6&&!shown){shown=1;results()}}
 let isRot=null;
-function layout(w,h,rot,iw,ih){const a=$('app');a.style.width=w+'px';a.style.height=h+'px';a.style.transform=rot?`translateX(${iw}px) rotate(90deg)`:'';a.classList.toggle('rot',!!rot);a.classList.toggle('land',w>h);a.classList.toggle('short',w>h&&h<560);
+function layout(w,h,rot,iw,ih){const a=$('app');a.style.width=w+'px';a.style.height=h+'px';a.style.transform=rot?`translateX(${iw}px) rotate(90deg)`:'';a.classList.toggle('rot',!!rot);a.classList.toggle('land',w>h);a.classList.toggle('short',w>h&&h<560);a.classList.toggle('tight',w<=h&&h<720);
   document.querySelectorAll('.bR').forEach((b,i)=>{b.hidden=iw>ih;b.textContent=rot?'Upright':'Sideways'})}
 // the hosts' heads on the logo: outlined pixel faces that laugh
 const headArt=[0,1].map(k=>[0,1].map(o=>{const F=face(k,o),c=document.createElement('canvas');c.width=18;c.height=24;const x=c.getContext('2d'),at=(i,j)=>F[j]?.[i]&&F[j][i]!='.';x.fillStyle='#111315';for(let j=-1;j<17;j++)for(let i=-1;i<17;i++)if(at(i,j)||at(i-1,j)||at(i+1,j)||at(i,j-1)||at(i,j+1))x.fillRect(i+1,j+1,1,1);
