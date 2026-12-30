@@ -90,6 +90,42 @@
           ".validate": "$k.matches(/^[0-5]$/) && newData.isString() && newData.val().length < 100"
         }
       }
+    },
+    "top": {
+      "$track": {
+        ".read": "auth != null",
+        ".indexOn": [
+          "b",
+          "r60",
+          "r120",
+          "r180"
+        ],
+        "$name": {
+          ".write": "auth != null && newData.exists()",
+          ".validate": "$track.matches(/^t[0-9]{1,2}$/) && $name.matches(/^[a-z0-9_]{1,14}$/) && newData.hasChildren(['n', 'at'])",
+          "n": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14 && newData.val().matches(/^[^<>&]+$/)"
+          },
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "b": {
+            ".validate": "newData.isNumber() && newData.val() >= 7.5 && newData.val() <= 99 && (!data.exists() || newData.val() <= data.val())"
+          },
+          "r60": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 35 && (!data.exists() || newData.val() >= data.val())"
+          },
+          "r120": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 70 && (!data.exists() || newData.val() >= data.val())"
+          },
+          "r180": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 105 && (!data.exists() || newData.val() >= data.val())"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }
