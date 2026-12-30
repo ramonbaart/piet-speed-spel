@@ -70,7 +70,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .bk{grid-template-columns:1fr 2fr!important}
 .land #homeb{position:absolute;right:max(26px,env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:min(40%,360px);margin:0;padding:0}.land .setup #gear,.land .setup #full{display:none}
 #emo{position:absolute;left:max(8px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));display:grid;gap:6px}#emo button{pointer-events:auto;width:46px;height:46px;min-height:0;padding:0;font-size:25px;line-height:46px;background:#0007;touch-action:none;transition:opacity .2s}#emo.wait button{opacity:.28}#ew{height:18px;text-align:center;font-size:16px;font-weight:700;text-shadow:0 1px 3px #000}
-.hh h2{font-size:29px;white-space:nowrap}.hh .item{white-space:nowrap;font-size:16px!important;padding:0 10px!important}.items .item{line-height:1.05}
+.hh h2{font-size:29px;white-space:nowrap}.hh .item{white-space:nowrap;font-size:16px!important;padding:0 10px!important}.items .item{line-height:1.05}#app:not(.land) #psheet .items .item:last-child{grid-column:1/3}
 #tags .say{padding:5px 10px 7px;font-size:19px;line-height:1.1;text-align:center;white-space:pre;background:#f6f4ee!important;color:#111!important;box-shadow:0 0 0 3px #111315;z-index:2}
 #dots{display:none;justify-content:center;gap:8px;margin-top:6px}#dots i{width:26px;height:5px;border-radius:3px;opacity:.4}#dots .me{opacity:1;box-shadow:0 0 0 2px #17181a,0 0 0 3px #fff}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
@@ -118,7 +118,7 @@ h2{margin:0;font-weight:900;font-size:34px;line-height:1}
 <button id="trk" class="wide" aria-label="Volgende baan"></button>
 <div class="tiles t3"><button id="oLaps"></button><button id="oAi"></button><button id="oMag"></button></div>
 <div class="two bk"><button class="go alt" id="toHome">Terug</button><button class="go" id="go">Start!</button></div></div></section>
-<section id="psheet" class="sheet" hidden><div class="road"><h2 id="ph">Pauze</h2><div class="items"><button class="item" id="cam"></button><button class="item bS"></button><button class="item bM"></button><button class="item" id="bT"></button><button class="item bR"></button><button class="item bF">Volledig scherm</button></div>
+<section id="psheet" class="sheet" hidden><div class="road"><h2 id="ph">Pauze</h2><div class="items"><button class="item" id="cam"></button><button class="item" id="bZ"></button><button class="item bS"></button><button class="item bM"></button><button class="item" id="bT"></button><button class="item bR"></button><button class="item bF">Volledig scherm</button></div>
 <p class="note" id="note2" hidden></p><div class="two"><button class="go" id="resume">Verder</button><button class="go alt" id="quit">Stoppen</button></div></div></section>
 <section id="online" class="sheet" hidden><div class="road" id="onb"></div></section>
 <section id="res" class="sheet" hidden><div class="road"><h2 id="rt"></h2><table><thead><tr><th></th><th>Auto</th><th>Tijd</th><th>Beste ronde</th></tr></thead><tbody id="rb"></tbody></table>
@@ -534,7 +534,7 @@ function wrecks(){const lie=cars.filter(c=>c.st=='off'&&c.t<1.75);
     if(c.end||clock-(c.wT??-9)<.3)continue;const q=A.q,f=k.J*HEAVY,along=f*(k.nx*q.tx+k.nz*q.tz),lat=-f*(-k.nx*q.tz+k.nz*q.tx),hold=set.mag?5:3.6,out=abs(lat)>hold||along>17,v=clamp(c.v-along,0,VMAX),side=lat>0?1:-1;
     if(!net.race||c.me){c.wT=clock;if((c.me||w.me)&&k.J>8)comment('knal',{wie:naam(c.me?w.i:c.i)},.6);if(!out){c.slip+=abs(lat)/hold*.35;c.yv+=side*abs(lat)*.7}smack(c,v,out,side)}
     else if(c.kind=='bot'&&amHost()){c.wT=clock;const n=c.n+1,m=32+c.i+(out?6:0)+(side>0?12:0)+24*Math.round(v);addHit(c,n,m);net.ev.push({n,m});net.sent=0;net.se=null}}}
-function contact(){if(mode!='race'||clock<.15)return;wrecks();
+function contact(){if(mode!='race')return;wrecks();
   for(const a of cars){if(a.end||a.show)continue;
     if(a.st=='on'){const y=abs(a.yaw),s=Math.sign(a.yaw),b=cars[a.i+s];if(y<.52||!b||!okHit(b))continue;
       let g=(b.d-a.d)%TL;if(g>TL/2)g-=TL;if(g<-TL/2)g+=TL;if(g<-2||g>.7)continue;
@@ -683,7 +683,7 @@ function camera(dt,asp){const me=cars.find(c=>c.me);let e,t,u=[0,1,0],f=.95,r=6;
       e=[DX(l)+clamp(d0*.06,-1.8,1.8),14.2+b,39.2-ss(20,70,d)*1.6];
       // eyes lead towards the car, but stay partly on the whole track so rivals and the next corner are in view
       const k=asp<1?.74:.6;t=[mix(1,pp[0]+q.tx*lead,k),mix(0,pp[1],k),mix(4,pp[2]+q.tz*lead,k)];
-      f=asp<1?mix(1.42,1.08,ss(20,75,d)):mix(1.12,.76,ss(22,75,d));r=8}
+      f=asp<1?mix(1.42,1.08,ss(20,75,d)):mix(1.12,.76,ss(22,75,d));r=8;if(set.zoom){const z=ss(30,68,d);f*=1-.3*z;t=V.mix(t,[pp[0]+q.tx*lead,pp[1],pp[2]+q.tz*lead],.6*z)}}
     else{f=.6;const k=Math.tan(f/2);e=[0,max(41/k,35/(k*asp)),-3.3];t=[0,0,-3.31];u=[0,0,-1];r=20}}
   const k=snap?1:1-Math.exp(-r*dt);snap=0;ce=V.mix(ce,e,k);ct=V.mix(ct,t,k);cf=mix(cf,f,k);cu=u;if(dbg)[ce,ct,cf]=dbg}
 
@@ -811,7 +811,7 @@ const nextView=()=>{camMode=set.view=(camMode+1)%CAMS.length;save();$('cam').tex
 $('cam').onclick=nextView;$('vw').onclick=()=>{nextView();say(CAMS[camMode]);$('vw').blur()};
 const pauseGame=p=>{if(mode=='menu'||!$('res').hidden)return;paused=p&&!net.race;settings(false);$('psheet').hidden=!p;$('zone').hidden=p;touch=null;down.clear();key=0;lastT=performance.now()};
 $('pause').onclick=()=>pauseGame(true);$('resume').onclick=()=>{if(mode=='menu')$('psheet').hidden=true;else pauseGame(false)};
-const sndUI=()=>{document.querySelectorAll('.bS').forEach(x=>x.textContent=set.snd?'Geluid aan':'Geluid uit')};sndUI();musUI();const talkUI=()=>$('bT').textContent=set.talk?'Commentaar aan':'Commentaar uit';talkUI();$('bT').onclick=()=>{set.talk=set.talk?0:1;save();talkUI();hush()};
+const sndUI=()=>{document.querySelectorAll('.bS').forEach(x=>x.textContent=set.snd?'Geluid aan':'Geluid uit')};sndUI();musUI();const talkUI=()=>$('bT').textContent=set.talk?'Commentaar aan':'Commentaar uit';talkUI();const zoomUI=()=>$('bZ').textContent=set.zoom?'Extra zoom aan':'Extra zoom uit';zoomUI();$('bZ').onclick=()=>{set.zoom=set.zoom?0:1;save();zoomUI()};$('bT').onclick=()=>{set.talk=set.talk?0:1;save();talkUI();hush()};
 document.querySelectorAll('.bS').forEach(b=>b.onclick=()=>{audio();set.snd=set.snd?0:1;save();sndUI();mg.gain.value=set.snd?.5:0});document.querySelectorAll('.bM').forEach(b=>b.onclick=pickSong);
 addEventListener('pointerup',()=>audio(),{once:true});addEventListener('keydown',()=>audio(),{once:true});
 const z=$('zone'),setT=()=>{touch=1};let pid=null;
