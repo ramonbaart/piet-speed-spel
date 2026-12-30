@@ -782,7 +782,7 @@ function camera(dt,asp){if(stage)return stageCam(dt,asp);const me=cars.find(c=>c
       // eyes lead towards the car, but stay partly on the whole track so rivals and the next corner are in view
       const k=asp<1?.74:.6;t=[mix(1,pp[0]+q.tx*lead,k),mix(0,pp[1],k),mix(4,pp[2]+q.tz*lead,k)];
       f=asp<1?mix(1.42,1.08,ss(20,75,d)):mix(1.12,.76,ss(22,75,d));r=8;{const z=ss(30,68,d);f*=1-.3*z;t=V.mix(t,[pp[0]+q.tx*lead,pp[1],pp[2]+q.tz*lead],.6*z)}}
-    else{f=.6;const k=Math.tan(f/2);e=[0,max(41/k,35/(k*asp)),-3.3];t=[0,0,-3.31];u=[0,0,-1];r=20}}
+    else{f=.9;const q=pose(me),on=me.st=='on',a=on?1.2+me.v*.3:0,X=pp[0]+q.tx*a,Z=pp[2]+q.tz*a,h=asp<1?35:23;e=[X,h,Z];t=[X,0,Z-.01];u=[0,0,-1];r=on?7:4}}
   if(glide>0)r=min(r,mix(9,3.2,glide/1.3));const k=snap?1:1-Math.exp(-r*dt);snap=0;ce=V.mix(ce,e,k);ct=V.mix(ct,t,k);cf=mix(cf,f,k);cu=u;if(dbg)[ce,ct,cf]=dbg}
 
 /* ───────── Frame ───────── */
@@ -847,7 +847,7 @@ function render(asp,dt){
   heads.forEach((h,i)=>{if(h.off||bare()&&h.kid||(stage||tr)&&h.drv!=null||pov&&h.drv===seat())return;let w=atan2(mp.x-h.x,mp.z-h.z)-h.rot;w=atan2(sin(w),cos(w));w=h.rot+clamp(w,-1.1,1.1);h.yaw+=(w-h.yaw)*min(1,dt*5);draw(main,headM[i],headMat(h,abs(sin(time*9+h.ph))*exc*.35))});
   list.forEach(([a,m,mine])=>{if(!(mine&&inC))draw(main,a,m)});
   if(mode!='menu'&&me.me&&fresh()&&me.st=='on'){const p=pose(me);gl.depthMask(false);draw(main,ringM[me.i],mm(T(p.x,p.y+.06,p.z),S(1+sin(time*7)*.09)));gl.depthMask(true)}
-  if(mode!='menu'&&me.me&&!fresh()&&(pov||above)){const y=me.st=='on'?pose(me).y:me.p[1];gl.disable(gl.DEPTH_TEST);draw(main,mark,mm(T(mp.x,y+1.3+sin(time*4)*.12,mp.z),mm(RY(time*2),S(above?2:clamp(hypot(mp.x-ce[0],mp.z-ce[2])/38,.7,1.9)))));gl.enable(gl.DEPTH_TEST)}
+  if(mode!='menu'&&me.me&&!fresh()&&(pov||above)){const y=me.st=='on'?pose(me).y:me.p[1];gl.disable(gl.DEPTH_TEST);draw(main,mark,mm(T(mp.x,y+1.3+sin(time*4)*.12,mp.z),mm(RY(time*2),S(above?1.1:clamp(hypot(mp.x-ce[0],mp.z-ce[2])/38,.7,1.9)))));gl.enable(gl.DEPTH_TEST)}
   const ph=wis()&&mode=='race'?phase(clock):0,red=mode=='count'?cnt:ph&&ph.s>=0&&ph.h<HEATS-1?max(.01,ph.S-ph.s):0,n=red?max(0,5-Math.ceil(red)):0;for(let i=0;i<5;i++)draw(main,bulbs[red?(i<n?1:0):mode=='race'&&(clock<2||ph&&ph.h&&ph.s+HEAT<2)?2:0],T(12.7+i*1.65,5.85,17));
   if(inC){const c=cars.find(c=>c.me),C=carMat(c),p=pose(c);steer+=(clamp(p.k*-4.2-c.yaw*.5,-1,1)-steer)*min(1,dt*9);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(uu.vp,false,mm(persp(cf,asp,.03,30),look(ce,ct,cu)));
     draw(main,cockM[c.i],C);draw(main,wheelM,mm(C,mm(T(.12,.47,0),mm(RZ(.35),mm(RX(-steer),S(.78))))))}
