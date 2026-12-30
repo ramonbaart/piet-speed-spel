@@ -493,18 +493,19 @@ function headMat(h,ex=0){return mm(mm(T(h.x,h.y+ex,h.z),RY(h.yaw)),mm(RX(.18),S(
 
 /* ───────── Race logic ───────── */
 const VMAX=48,ACC=30,BRK=44;
-let set={track:0,snd:1,song:0,talk:1,rec:{},lane:0,wis:0,laps:5,ai:0,mag:1,view:0};try{Object.assign(set,JSON.parse(localStorage.pietspeedspel||'{}'))}catch{}set.track=clamp(set.track|0,0,TRACKS.length-1);if(set.v!=3){if(set.mus===0)set.song=4;set.rec={};delete set.mus;set.v=3}set.song=clamp(set.song|0,0,4);if(!set.cv){set.view=[0,1,2,0,3][set.view|0]||0;set.cv=1}if(!set.rec||typeof set.rec!='object')set.rec={};
+let set={track:0,snd:1,song:0,talk:1,rec:{},lane:0,wis:0,heat:180,laps:5,ai:0,mag:1,view:0};try{Object.assign(set,JSON.parse(localStorage.pietspeedspel||'{}'))}catch{}set.track=clamp(set.track|0,0,TRACKS.length-1);if(set.v!=3){if(set.mus===0)set.song=4;set.rec={};delete set.mus;set.v=3}set.song=clamp(set.song|0,0,4);if(!set.cv){set.view=[0,1,2,0,3][set.view|0]||0;set.cv=1}if(!set.rec||typeof set.rec!='object')set.rec={};
 let mode='menu',thr=0,time=0,clock=0,cars=[],camMode=0,msgT=0,finished=0,shown=0,grip=80,exc=0;
 const prof={};
 function profile(l){const k=l+':'+grip;if(prof[k])return prof[k];const o=off(l),n=P.length,a=new Float32Array(n);
   for(let i=0;i<n;i++){const q=P[i].k,r=abs(q)?(1-o*q)/abs(q):1e9;a[i]=min(VMAX,sqrt(grip*r))}
   for(let t=0;t<2;t++)for(let i=n-1;i>=0;i--){const j=(i+1)%n;a[i]=min(a[i],sqrt(a[j]*a[j]+2*BRK*.72*P.d))}return prof[k]=a}
 function grid(){setTrack(set.track);grip=(set.mag?114:80)*TRACKS[set.track].g;const lv=[.75,.82,.89][set.ai];
-  wasP=null;cars=LANES.map((l,i)=>({id:i,i,l,d:TRACKS[set.track].name=='De Lus'?-22:-25,v:0,slip:0,yaw:0,yv:0,load:0,lap:0,lapT:0,last:0,best:0,st:'on',me:mode=='race'&&i==set.lane,skill:lv+(Math.random()-.5)*.05,push:0,end:0,off:0}));
+  wasP=null;HEAT=set.heat||180;cars=LANES.map((l,i)=>({id:i,i,l,d:TRACKS[set.track].name=='De Lus'?-22:-25,v:0,slip:0,yaw:0,yv:0,load:0,lap:0,lapT:0,last:0,best:0,st:'on',me:mode=='race'&&i==set.lane,skill:lv+(Math.random()-.5)*.05,push:0,end:0,off:0}));
   clock=0;finished=0;shown=0}
 let quiet=0;                     // true while a computer car is worked out again after a late message
 // side: +1 or -1, the way the car is pushed across the track
 const tikt=c=>say(wie(c)+' is eruit getikt!');
+const WL={6:30,7:60,8:120,4:180},WN=[6,7,8,4],HT=[30,60,120,180],heatTxt=n=>n<60?n+' sec':n/60+' min',heatLong=n=>n<60?n+' seconden':n==60?'1 minuut':n/60+' minuten';
 let HEAT=180,SWAP=12;const HEATS=4,NEXT=[2,0,4,1,5,3],MOVE=3;       // seconds per turn, seconds for the change, turns, where each lane goes next, start of the car moves
 const laneOf=(id,h)=>{while(h-->0)id=NEXT[id];return id},wis=()=>set.wis&&mode!='menu',END=()=>HEATS*HEAT+(HEATS-1)*SWAP,LM=()=>set.wis?1e9:set.laps;
 // h: turn, s: seconds since the power went off (below zero while racing)
@@ -522,7 +523,7 @@ function swapMat(c,p,list){const a=clamp((p.s-MOVE-(c.i-seat()+5)%6*.85)/1.05,0,
 let look3=null,nicoZ=-19,nz=-19,wasP=null;
 // everything that is said and shown around the change
 function turns(){if(!wis()||mode!='race')return;const p=phase(clock),q=wasP;wasP=p;const me=cars.find(c=>c.me);if(!q)return;const same=p.h==q.h,at=t=>same&&q.s<t&&p.s>=t,left=SWAP-p.s;
-  if(at(-30))pietSay('Nog 30 seconden!',2);
+  if(HEAT>45&&at(-30))pietSay('Nog 30 seconden!',2);
   if(at(0)){beep(330,.9);beep(247,.9);say(p.h<HEATS-1?'Stop!':'Tijd!');exc=1;look3=null;pietSay(p.h<HEATS-1?'Tijd! Nico, doe je wisseltruc!':'De tijd is om! Wat een race!',4)}
   if(p.h<HEATS-1){if(at(MOVE+.1)){say('Jij rijdt nu: '+me.l.name,'Beurt '+(p.h+2)+' van '+HEATS);msgT=5.3;pietSay(['Hocus pocus, wisseltruc!','Let goed op mijn handen!','Hup, iedereen een andere auto!'][p.h],5,0,0)}
     if(same&&p.s>0&&left<=3&&Math.ceil(SWAP-q.s)>Math.ceil(left)&&left>0)tick(Math.ceil(left))}
@@ -679,7 +680,7 @@ const thud=(a=1)=>{if(a>.35)beep(95,.22);beep(240,.07)},cheer=a=>quiet||crowd(a*
 let scrub;function engines(dt){if(!ac)return;const t=ac.currentTime;if(!scrub){const s=ac.createBufferSource(),b=ac.createBiquadFilter();scrub=ac.createGain();scrub.gain.value=0;s.buffer=nb;s.loop=true;b.type='bandpass';b.frequency.value=900;b.Q.value=1.2;s.connect(b);b.connect(scrub);scrub.connect(mg);s.start()}
   const me=cars.find(c=>c.me),live=me&&!paused&&mode!='menu';scrub.gain.setTargetAtTime(live&&me.st=='on'?clamp(me.load-.5,0,1)*.12:0,t,.07);
   drive(eng,me?me.v:0,live&&thr>.3,dt,live&&!me.end?1:0);
-  const last=mode=='race'&&me&&!me.end&&(set.wis?phase(clock).h==HEATS-1&&phase(clock).s>-30:me.lap==set.laps-1&&set.laps>1);
+  const last=mode=='race'&&me&&!me.end&&(set.wis?phase(clock).h==HEATS-1&&phase(clock).s>-min(30,HEAT/2):me.lap==set.laps-1&&set.laps>1);
   music(paused?'pause':mode=='menu'||me?.end?'menu':mode=='count'?'count':last?'last':'race')}
 
 /* ───────── Camera ───────── */
@@ -817,7 +818,7 @@ const OPT={oWis:['wis','Spel',[[0,'Rondes'],[1,'Wisselrace']]],oLaps:['laps','Ro
 set.lane=clamp(set.lane|0,0,NL-1);
 let pg='home';const front=()=>pg=='setup'?set.lane:0;
 function page(p){pg=p;$('setup').hidden=p!='setup';$('homeb').hidden=p!='home';$('menu').className=p;showcase();spin=.6;screen()}
-function tiles(){for(const id in OPT){const[k,n,l]=OPT[id],i=max(0,l.findIndex(o=>o[0]==set[k]));set[k]=l[i][0];$(id).innerHTML=`<small>${n}</small>${l[i][1]}`;if(k=='laps'&&set.wis)$(id).innerHTML='<small>Tijd</small>4 × 3 min';$(id).onclick=()=>{if(k=='laps'&&set.wis)return;set[k]=l[(i+1)%l.length][0];save();if(k=='laps'&&set.wis)return;tiles();if(k=='mag'){const w=cars.map(c=>c.d);grid();cars.forEach((c,j)=>c.d=w[j]);showcase()}}}
+function tiles(){for(const id in OPT){const[k,n,l]=OPT[id],i=max(0,l.findIndex(o=>o[0]==set[k]));set[k]=l[i][0];$(id).innerHTML=`<small>${n}</small>${l[i][1]}`;if(k=='laps'&&set.wis)$(id).innerHTML='<small>Tijd</small>4 × '+heatTxt(set.heat);$(id).onclick=()=>{if(k=='laps'&&set.wis){set.heat=HT[(HT.indexOf(set.heat)+1)%4];save();tiles();return}set[k]=l[(i+1)%l.length][0];save();if(k=='laps'&&set.wis)return;tiles();if(k=='mag'){const w=cars.map(c=>c.d);grid();cars.forEach((c,j)=>c.d=w[j]);showcase()}}}
   let d='';for(let i=0;i<P.length;i+=14)d+=(i?'L':'M')+P[i].x.toFixed(1)+' '+P[i].z.toFixed(1);const best=set.rec[set.track+(set.mag?'m':'n')];
   $('trk').innerHTML=`<svg viewBox="-35 -42 70 80"><path d="${d}Z" fill="none" stroke="#f6f4ee" stroke-width="6.5" stroke-linejoin="round"/><path d="M10.500 17h11" stroke="#e8322b" stroke-width="6"/></svg><span><b>${TRACKS[set.track].name}</b><small>${best?'Jouw beste ronde: '+best.toFixed(2)+' s':`Baan ${set.track+1} van ${TRACKS.length}`}</small></span>`;
   $('trk').onclick=()=>{set.track=(set.track+1)%TRACKS.length;save();const w=cars.map(c=>c.d);grid();cars.forEach((c,j)=>c.d=w[j]);tiles();showcase();screen()};
@@ -827,7 +828,7 @@ const trackPath=t=>{const keep=[...P],b=BRIDGE,top=P.top,mon=P.mon,len=P.len,d=P
 const showAt=()=>TL-19;function showcase(){cars.forEach(c=>{const b=c.i==front();if(c.show&&!b)c.v=0;c.show=b;if(b){c.d=showAt();c.v=c.yaw=c.yv=c.load=c.slip=0;c.st='on'}})}
 const turn=k=>{set.lane=(set.lane+k+NL)%NL;save();tiles();showcase();spin=1};let spin=0;$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
 function show(m){$('psheet').hidden=true;paused=false;hush();$('menu').hidden=m!='menu';$('res').hidden=m!='res';$('hud').hidden=m!='race';$('emo').hidden=!(m=='race'&&net.race);$('zone').hidden=m!='race'}
-function start(){audio();camMode=set.view|0;$('cam').textContent='Beeld: '+CAMS[camMode];mode='race';grid();mode='count';cnt=4.99;touch=null;key=keyT=0;snap=1;const l=LANES[set.lane];$('hud').style.setProperty('--lane',l.c);$('hud').style.setProperty('--lk',l.k);show('race');hud();say('Klaar?',set.wis?'Na 3 minuten wisselt Nico de auto’s. De meeste rondes wint!':'Bij groen: gas vasthouden. Loslaten voor de bocht.');document.activeElement?.blur()}
+function start(){audio();camMode=set.view|0;$('cam').textContent='Beeld: '+CAMS[camMode];mode='race';grid();mode='count';cnt=4.99;touch=null;key=keyT=0;snap=1;const l=LANES[set.lane];$('hud').style.setProperty('--lane',l.c);$('hud').style.setProperty('--lk',l.k);show('race');hud();say('Klaar?',set.wis?'Na '+heatLong(HEAT)+' wisselt Nico de auto’s. De meeste rondes wint!':'Bij groen: gas vasthouden. Loslaten voor de bocht.');document.activeElement?.blur()}
 function menu(){mode='menu';grid();cars.forEach((c,i)=>{c.d=20+i*9;c.lap=0});tiles();page('home');snap=1;show('menu')}
 function results(){const r=rank(),me=r.find(c=>c.me);if(net.race||set.wis)me.place=r.indexOf(me)+1;$('rh').textContent=set.wis?'Rondes':'Tijd';$('again').textContent=net.id?'Terug naar hub':'Nog een keer';$('back').textContent=net.id?'Verlaten':'Menu';$('rt').textContent=me.place==1?'Je hebt gewonnen!':`Je bent nummer ${me.place}`;
   $('rb').innerHTML=r.map((c,i)=>`<tr class="${c.me?'me':''}"><td>${i+1}</td><td><i style="background:${c.l.c}"></i>${set.wis?esc(wie(c)):net.race?net.names[c.id]?esc(net.names[c.id]):'Computer':c.l.name}${c.me?' (jij)':''}</td><td>${set.wis?lapsOf(c):c.end?c.end.toFixed(2):'ronde '+(c.lap+1)}</td><td>${c.best?c.best.toFixed(2):'–'}</td></tr>`).join('');show('res')}
@@ -869,7 +870,7 @@ async function connect(){if(net.db)return;const c=window.PIET_FIREBASE;if(!c||!c
 /* hubs */
 const slotsOf=h=>h&&h.slots?Array.from({length:NL},(_,i)=>h.slots[i]||null):Array(NL).fill(null);
 const me4=()=>({uid:net.uid,nick:set.nick,ready:false});
-const busy=h=>h.go&&srv()<h.go.at+(h.cfg.laps==4?END()+15:h.cfg.laps*13+8)*1000,lapsCfg=()=>set.wis?4:set.laps,uncfg=c=>c.laps==4?{wis:1}:{wis:0,laps:c.laps};
+const busy=h=>h.go&&srv()<h.go.at+(WL[h.cfg.laps]?WL[h.cfg.laps]*HEATS+SWAP*3+15:h.cfg.laps*13+8)*1000,lapsCfg=()=>set.wis?WN[max(0,HT.indexOf(set.heat))]:set.laps,uncfg=c=>WL[c.laps]?{wis:1,heat:WL[c.laps]}:{wis:0,laps:c.laps};
 let listOff=null;
 function openList(){net.page='list';net.err='';drawNet();connect().then(()=>{if(net.page!='list'||listOff)return;const{query,orderByChild,equalTo,limitToLast,onValue,remove}=net.F;
     listOff=onValue(query(R('hubs'),orderByChild('open'),equalTo(true),limitToLast(30)),s=>{const L=[];s.forEach(c=>{const h=c.val(),n=slotsOf(h).filter(Boolean).length;if(n)L.push({id:c.key,...h,n});else if(srv()-h.made>60000)remove(R('hubs/'+c.key)).catch(()=>{})});
@@ -885,7 +886,7 @@ async function joinHub(id){id=id.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,
     net.err='Die hub is vol.';drawNet()}catch(e){fail(e)}return false}
 async function quick(){for(const h of(net.list||[]).filter(h=>h.n<NL&&!busy(h)))if(await joinHub(h.id))return;createHub(true)}
 function guard(k){const F=net.F,p=`hubs/${net.id}/slots/${k}`;F.onDisconnect(R(`pos/${net.id}/${k}`)).remove();F.onDisconnect(R(p)).remove()}
-function enter(id,k){closeList();net.id=id;net.k=k;net.page='hub';net.err='';net.solo={track:set.track,wis:set.wis,laps:set.laps,ai:set.ai,mag:set.mag,lane:set.lane};net.hub=null;net.seen=undefined;net.buf={};net.raw={};guard(k);
+function enter(id,k){closeList();net.id=id;net.k=k;net.page='hub';net.err='';net.solo={track:set.track,wis:set.wis,heat:set.heat,laps:set.laps,ai:set.ai,mag:set.mag,lane:set.lane};net.hub=null;net.seen=undefined;net.buf={};net.raw={};guard(k);
   try{history.replaceState(null,'','#'+id)}catch{}
   net.subs=[net.F.onValue(R('hubs/'+id),s=>hubChanged(s.val()),fail),net.F.onValue(R('pos/'+id),s=>posChanged(s.val()||{}),()=>{})];drawNet()}
 async function retake(){const S=slotsOf(net.hub);guard(net.k);try{await net.F.set(R(`hubs/${net.id}/slots/${net.k}`),{...me4(),ready:!!S[net.k]?.ready})}catch{leaveHub('Je baan is ingenomen terwijl je weg was.')}}
@@ -969,7 +970,7 @@ function drawNet(){const el=$('online'),pg=net.page;el.hidden=!(pg=='list'||pg==
     <div class="two bk"><button class="go alt" data-a="close">Terug</button><button class="go" data-a="named">Verder</button></div>`;
   else if(pg=='list'){const L=net.list;h=`<h2>Online Racen</h2><div class="as"><span>Je racet als <b>${esc(set.nick)}</b></span><button data-a="name">Wijzig</button></div>${err}
     <button class="go" data-a="quick">Snel racen</button><button class="go blue sm" data-a="new1">Zelf een hub maken</button>
-    <h3>Open hubs</h3><div class="hubs">${!L?(net.err?'':'<p class="hint">Hubs zoeken…</p>'):L.length?L.map(q=>{const S=slotsOf(q),hn=S.find(s=>s?.uid==q.host)||S.find(Boolean);return`<button class="hub" data-a="join" data-id="${q.id}" ${q.n==NL?'disabled':''}>${mini(min(q.cfg.track,TRACKS.length-1))}<span><b>${esc(hn.nick)}</b><small>${TRACKS[min(q.cfg.track,TRACKS.length-1)].name}, ${q.cfg.laps==4?'Wisselrace':q.cfg.laps+' rondes'}${busy(q)?', nu bezig':''}</small></span><em>${q.n}/${NL}</em></button>`}).join(''):'<p class="hint">Nog geen open hubs. Begin er zelf een!</p>'}</div>
+    <h3>Open hubs</h3><div class="hubs">${!L?(net.err?'':'<p class="hint">Hubs zoeken…</p>'):L.length?L.map(q=>{const S=slotsOf(q),hn=S.find(s=>s?.uid==q.host)||S.find(Boolean);return`<button class="hub" data-a="join" data-id="${q.id}" ${q.n==NL?'disabled':''}>${mini(min(q.cfg.track,TRACKS.length-1))}<span><b>${esc(hn.nick)}</b><small>${TRACKS[min(q.cfg.track,TRACKS.length-1)].name}, ${WL[q.cfg.laps]?'Wisselrace 4 × '+heatTxt(WL[q.cfg.laps]):q.cfg.laps+' rondes'}${busy(q)?', nu bezig':''}</small></span><em>${q.n}/${NL}</em></button>`}).join(''):'<p class="hint">Nog geen open hubs. Begin er zelf een!</p>'}</div>
     <div class="join"><input id="code" maxlength="4" placeholder="Code" autocomplete="off" autocapitalize="characters" aria-label="Hubcode"><button class="item" data-a="code">Meedoen met code</button></div>
     <button class="go alt sm" data-a="close">Terug</button>`}
   else{const q=net.hub;if(!q)h='<h2>Even wachten…</h2>';else{const S=slotsOf(q),H=amHost(),c=q.cfg,T=min(c.track,TRACKS.length-1),n=S.filter(Boolean).length,rd=S.filter(s=>s&&(s.ready||s.uid==q.host)).length,rv=['Rustig','Goed','Snel'],my=S[net.k],lk=H?'':'disabled',rc=busy(q)&&!net.race;
@@ -977,7 +978,7 @@ function drawNet(){const el=$('online'),pg=net.page;el.hidden=!(pg=='list'||pg==
     <div class="two"><button class="item" data-a="copy">Kopieer link</button><button class="item" data-a="qr">${showQr?'Verberg QR-code':'QR-code'}</button></div>${showQr?qrSvg(link()):''}
     <div class="lanes">${S.map((s,i)=>{const l=LANES[i];return s?`<div class="lane ${i==net.k?'me':''}"><i style="background:${l.c};color:${l.k}">${l.num}</i><b>${esc(s.nick)}${i==net.k?' (jij)':''}</b><small>${s.uid==q.host?'Baas':s.ready?'Klaar':'Nog niet klaar'}</small>${H&&i!=net.k?`<button data-a="kick" data-k="${i}" aria-label="Verwijder ${esc(s.nick)}">×</button>`:''}</div>`:`<button class="lane free" data-a="lane" data-k="${i}"><i style="background:${l.c};color:${l.k}">${l.num}</i><b>Vrije plek</b><small>Computer rijdt</small></button>`}).join('')}</div>
     <button class="hub" data-a="track" ${lk}>${mini(T)}<span><b>${TRACKS[T].name}</b><small>${H?'Tik voor een andere baan':'De baas kiest de baan'}</small></span></button>
-    <div class="tiles t2"><button data-a="wis" ${lk}><small>Spel</small>${c.laps==4?'Wisselrace':'Rondes'}</button><button data-a="laps" ${lk}><small>${c.laps==4?'Tijd':'Rondes'}</small>${c.laps==4?'4 × 3 min':c.laps}</button><button data-a="ai" ${lk}><small>Computer</small>${rv[c.ai]}</button><button data-a="mag" ${lk}><small>Magneten</small>${c.mag?'Aan':'Uit'}</button></div>
+    <div class="tiles t2"><button data-a="wis" ${lk}><small>Spel</small>${WL[c.laps]?'Wisselrace':'Rondes'}</button><button data-a="laps" ${lk}><small>${WL[c.laps]?'Tijd':'Rondes'}</small>${WL[c.laps]?'4 × '+heatTxt(WL[c.laps]):c.laps}</button><button data-a="ai" ${lk}><small>Computer</small>${rv[c.ai]}</button><button data-a="mag" ${lk}><small>Magneten</small>${c.mag?'Aan':'Uit'}</button></div>
     ${rc?'<p class="hint">Er is nog een race bezig.</p>':''}${H?`<button class="go" data-a="start">Start de race${n>1?` (${rd} van ${n} klaar)`:''}</button>`:`<button class="go ${my?.ready?'alt':''}" data-a="ready">${my?.ready?'Klaar! Wacht op de baas':'Ik ben klaar'}</button>`}
     <button class="go alt sm" data-a="leave">Hub verlaten</button>`}}
   if(h==drawn)return;drawn=h;const f=document.activeElement?.id,v=f&&$(f)?.value,sc=el.scrollTop;$('onb').innerHTML=h;if((f=='nick'||f=='code')&&$(f)){$(f).value=v;$(f).focus()}el.scrollTop=sc}
@@ -989,13 +990,13 @@ $('online').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||b.disa
   else if(a=='leave')leaveHub();else if(a=='ready')net.F.update(R(`hubs/${net.id}/slots/${net.k}`),{ready:!slotsOf(net.hub)[net.k].ready}).catch(()=>{});else if(a=='start'){b.disabled=true;hostStart();setTimeout(()=>{drawn='';drawNet()},1500)}
   else if(a=='lane')takeLane(+b.dataset.k);else if(a=='kick')hostSet('slots/'+b.dataset.k,null);else if(a=='open')hostSet('open',!net.hub.open);else if(a=='qr'){showQr=!showQr;drawNet()}
   else if(a=='copy'){try{await navigator.clipboard.writeText(link());b.textContent='Gekopieerd!'}catch{b.textContent=net.id}}
-  else if(a=='track')hostSet('cfg',{...c,track:(c.track+1)%TRACKS.length});else if(a=='wis')hostSet('cfg',{...c,laps:c.laps==4?5:4});else if(a=='laps'){if(c.laps!=4)hostSet('cfg',{...c,laps:nx([3,5,10,20],c.laps)})}else if(a=='ai')hostSet('cfg',{...c,ai:(c.ai+1)%3});else if(a=='mag')hostSet('cfg',{...c,mag:c.mag?0:1})};
+  else if(a=='track')hostSet('cfg',{...c,track:(c.track+1)%TRACKS.length});else if(a=='wis')hostSet('cfg',{...c,laps:WL[c.laps]?5:4});else if(a=='laps'){hostSet('cfg',{...c,laps:nx(WL[c.laps]?WN:[3,5,10,20],c.laps)})}else if(a=='ai')hostSet('cfg',{...c,ai:(c.ai+1)%3});else if(a=='mag')hostSet('cfg',{...c,mag:c.mag?0:1})};
 $('online').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='nick'){e.preventDefault();nameOk()}});
 const toHub=()=>{net.race=0;tags([]);menu();net.page='hub';drawNet()};
 $('goOn').onclick=()=>{audio();askName()};
 if(!set.nick)set.nick=newNick();
 {const h=location.hash.slice(1).toUpperCase();if(/^[A-Z0-9]{4}$/.test(h)){net.want=h;setTimeout(askName,300)}}
 menu();requestAnimationFrame(t=>{lastT=t;frame(t)});
-window.slot={net,emote,page,hostStart,say(k,d){sayWait=0;comment(k,d,1,1)},talkTick(dt){msgT-=dt;commentary(dt)},verts(){return{world:world.n,cars:carM.map(c=>c.n),heads:headM.reduce((a,h)=>a+h.n,0)}},set,setTrack(n){set.track=n;grid()},winding(){return P.reduce((a,p)=>a+p.k*P.d,0)},get au(){return{ac,mg,eng,get song(){return song}}},get s(){return{mode,clock,cars,TL,q}},sim,profile,contact,rank,phase:()=>phase(clock),heat(a,b){HEAT=a;if(b)SWAP=b},start,poseOf:c=>pose(c),get TL(){return TL},cam(i){camMode=i;snap=1},eye(e,t,f){dbg=[e,t,f]},force(t){touch=t;thr=t??0}};
+window.slot={net,emote,page,hostStart,say(k,d){sayWait=0;comment(k,d,1,1)},talkTick(dt){msgT-=dt;commentary(dt)},verts(){return{world:world.n,cars:carM.map(c=>c.n),heads:headM.reduce((a,h)=>a+h.n,0)}},set,setTrack(n){set.track=n;grid()},winding(){return P.reduce((a,p)=>a+p.k*P.d,0)},get au(){return{ac,mg,eng,get song(){return song}}},get s(){return{mode,clock,cars,TL,q}},sim,profile,contact,rank,phase:()=>phase(clock),heat(a,b){set.heat=HEAT=a;if(b)SWAP=b},start,poseOf:c=>pose(c),get TL(){return TL},cam(i){camMode=i;snap=1},eye(e,t,f){dbg=[e,t,f]},force(t){touch=t;thr=t??0}};
 }
 </script></body></html>
