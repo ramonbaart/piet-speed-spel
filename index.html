@@ -524,7 +524,7 @@ const LNS=[[],[0,1,2,3,4,5],[2,3],[1,2,3],[1,2,3,4],[0,1,2,3,4],[0,1,2,3,4,5]],M
 const lanesFor=(n,H)=>{const L=[...H];for(const i of MID)if(L.length<n&&!L.includes(i))L.push(i);return L.sort()};
 const raceLanes=()=>mode=='menu'?LNS[6]:net.race?net.lanes:set.n==1?[set.lane]:LNS[set.n];
 function grid(){setTrack(set.track);grip=(set.mag?114:80)*TRACKS[set.track].g;const lv=LVS[set.ai]??.82;
-  wasP=null;HEAT=set.heat||180;const LL=raceLanes();if(mode!='menu')drawNames();SWAP=SWAPX||12.4+1.6*LL.length;SWAP2=SWAPX||10.9+1.5*LL.length;SWAP3=SWAPX||15.8;ring(LL);cars=LL.map(i=>({id:i,i,l:LANES[i],d:TRACKS[set.track].name=='De Lus'?-22:-25,v:0,slip:0,yaw:0,yv:0,load:0,lap:0,lapT:0,last:0,best:0,st:'on',me:mode=='race'&&i==set.lane,skill:lv+(Math.random()-.5)*.05,push:0,end:0,off:0}));
+  wasP=null;HEAT=set.heat||180;const LL=raceLanes();if(mode!='menu')drawNames();SWAP=SWAPX||12.4+1.6*LL.length;SWAP2=SWAPX||17.9;SWAP3=SWAPX||15.8;ring(LL);cars=LL.map(i=>({id:i,i,l:LANES[i],d:TRACKS[set.track].name=='De Lus'?-22:-25,v:0,slip:0,yaw:0,yv:0,load:0,lap:0,lapT:0,last:0,best:0,st:'on',me:mode=='race'&&i==set.lane,skill:lv+(Math.random()-.5)*.05,push:0,end:0,off:0}));
   if(tr&&mode!='menu')cast();clock=0;finished=0;shown=0}
 let quiet=0;                     // true while a computer car is worked out again after a late message
 // side: +1 or -1, the way the car is pushed across the track
@@ -565,13 +565,29 @@ function nico(p,out){const K=plan(p),N=K.L.length,s=p.s-MOVE-1,go=(a,b,k)=>({x:m
   out.push([P.top,tor]);out.push([P.head[sin(time*14)>0?1:0],mm(tor,mm(T(0,.465,.005),RX(-bend*1.05)))]);
   // where his hands are, for the car he carries
   const c=tp(tor,V.add([0,.3,.02],[0,-.33*cos(reach+lean),.33*sin(reach+lean)]));nic={F,hand:[c[0],c[1]-.75,c[2]],grip,hold};look3=[F.x+sin(F.yaw)*3,F.y+5.2,F.z+cos(F.yaw)*3];return K}
-// the quick hand: it glides from car to car and sets each one down gently
-const DT2=1.5;
-function handCars(p,out){const K=plan(p),N=K.L.length,s=p.s-MOVE-.1,j=clamp(floor(s/DT2),0,N-1);K.L.forEach((m,i)=>{const u=clamp(s/DT2-i,0,1),k=ss(.28,.95,u),up=u>.22&&u<1?sin(clamp((u-.24)/.74,0,1)*PI)*4.2:0,P=[mix(m.A.x,m.B.x,k),mix(m.A.y,m.B.y,k)+up,mix(m.A.z,m.B.z,k)],c=m.from!=m.to&&u<.6?m.from:m.to;
-    out.push([carM[c],mm(T(...P),RY(turnTo(m.A.ry,m.B.ry,k))),m.c.me]);
-    if(i==j&&s>-.6&&s<N*DT2+.5){const q=i?K.L[i-1].B:{x:m.A.x,y:m.A.y+16,z:m.A.z},g=ss(0,.24,s/DT2-i),lift=s>N*DT2?ss(0,.5,s-N*DT2)*16:0,h=u<.24?[mix(q.x,m.A.x,g),mix(q.y,m.A.y,g)+(i?sin(g*PI)*3:0),mix(q.z,m.A.z,g)]:[P[0],P[1]+lift,P[2]];const w=s/DT2-i,op=s>N*DT2?1:w<.24?1-ss(.17,.24,w):ss(.93,1,w);handAt(out,...h,turnTo(turnTo(i?K.L[i-1].B.ry:m.A.ry,m.A.ry,g),m.B.ry,k),op);look3=[h[0],min(h[1],4)*.4,h[2]]}
-    if(m.from!=m.to&&u>.5&&u<.74)for(let n=0;n<10;n++){const a=n*2.4,w=(u-.5)*16;out.push([puff[n%5],mm(T(P[0]+cos(a)*w,P[1]+.6+sin(n*1.7)*w*.6,P[2]+sin(a)*w),mm(RY(a+time*6),S(.55)))])}});
-  const t=s<0||s>=N*DT2?-1:j*2+(s/DT2%1>.93?1:s/DT2%1>.26?0:-1);if(t>=0&&t!=trick.t){beep(t%2?300:560,.1)}if(t>=0)trick.t=t}
+// Nico's helicopter: magnets on ropes pick up all the cars together, one turn around, and every car lands with its new driver
+const heliM=mesh(()=>{DN=3;const R='#dc2420',W='#f6f4ee',K='#1b1c20',Y='#f7c815',G='#8d949b';
+  box(0,.1,.4,5.8,.5,8.4,R);box(0,1.1,4.5,5.4,1.7,.7,R);box(0,.7,5.3,4.2,1,1,W);box(0,1.2,4.95,1.1,.7,.3,Y,3);
+  for(const q of[-1,1]){box(q*2.75,1.1,1.6,.4,1.9,6,R);box(q*2.77,1.1,1.6,.42,.4,6,W);box(q*2.5,2.6,4.6,.3,1.5,.3,K);box(q*2.3,-1.9,.6,.5,.4,9.4,K);for(const z of[-2.2,3.2])box(q*2.3,-1,z,.35,1.7,.35,G)}
+  box(0,3.4,4.6,5.3,.3,.3,K);box(0,2.9,-2.6,5.4,6,2.6,R);box(0,6.1,-2.6,4.2,.5,2.2,W);box(0,7.6,-2.6,.8,3,.8,G);box(0,3.3,-2.6,5.5,1,2.7,W);box(0,3.4,-4.4,3.8,4.2,1.4,R);
+  box(0,4.2,-8.6,1.5,1.5,8,R);box(0,4.2,-8.4,1.6,.45,7.8,W);box(0,6,-12.6,.6,4.6,2,R);box(0,7.4,-12.7,.7,1,2.1,Y);box(0,4.4,-12.4,4.8,.35,1.5,W);
+  box(0,1.1,.2,2.6,1.6,2.4,K);box(0,-.4,.2,2.2,.6,2.2,G);box(0,2.4,3.6,3.4,.9,.8,K);box(-.8,2.7,3.15,.5,.4,.1,'#5fe05a',3);box(.8,2.7,3.15,.5,.4,.1,Y,3)}),
+ rotM=mesh(()=>{DN=3;box(0,0,0,1.6,.5,1.6,'#17181a');for(const q of[-1,1]){box(q*5,0,0,9,.18,1,'#2b2d31');box(q*9.2,0,0,1.2,.2,1.02,'#f7c815')}}),tailM=mesh(()=>{DN=3;box(0,0,0,.25,3.6,.4,'#f6f4ee');box(0,0,0,.25,.4,3.6,'#f6f4ee')}),
+ ropeM=mesh(()=>{DN=1;box(0,.5,0,.13,1,.13,'#17181a')}),magM=mesh(()=>{DN=6;box(0,.25,0,1.5,.5,1.5,'#e8322b');box(0,-.08,0,1.6,.2,1.6,'#c9ced2');box(0,.6,0,.5,.3,.5,'#17181a')});
+let heli=null;const H1=1.5,H2=2.2,H3=3.7,H4=4.5,H5=6.1,H6=6.5;
+function heliAt(out,x,y,z,ry,rx,rz){const m=mm(mm(T(x,y,z),RY(ry)),mm(mm(RX(rx),RZ(rz)),S(.8))),P=hostM[0],n=mm(m,mm(T(0,1.9,.2),S(9.3)));out.push([heliM,m]);out.push([rotM,mm(m,mm(T(0,9.3,-2.6),RY(time*23)))]);out.push([tailM,mm(m,mm(T(.6,6.6,-12.7),RX(time*31)))]);
+  out.push([P.top,n]);out.push([P.head[sin(time*11)>0?1:0],mm(n,mm(T(0,.465,.005),mm(RY(sin(time*1.6)*.3),RX(.1))))]);for(const q of[-1,1])out.push([P.arm,mm(n,mm(T(q*.15,.3,.02),mm(RX(-1.15+sin(time*5+q)*.08),RZ(q*.25))))]);return m}
+function ropeTo(out,a,b){const d=V.sub(a,b),x=V.norm([d[1],-d[0],0]),z=V.norm([0,-d[2],d[1]]);out.push([ropeM,[...x,0,...d,0,...z,0,...b,1]])}
+function heliCars(p,out){const K=plan(p),N=K.L.length,s=p.s-MOVE;if(!K.box){let a=99,b=-99,c=99,d=-99;for(const m of K.L)for(const q of[m.A,m.B]){a=min(a,q.x);b=max(b,q.x);c=min(c,q.z);d=max(d,q.z)}K.box=[(a+b)/2,(c+d)/2,b-a,d-c];
+    // everybody hangs on the side where he stood, so the ropes do not cross
+    [...K.L].sort((m,n)=>atan2(m.A.x-K.box[0],m.A.z-K.box[1])-atan2(n.A.x-K.box[0],n.A.z-K.box[1])).forEach((m,i,L)=>{m.an=i/N*2*PI+atan2(L[0].A.x-K.box[0],L[0].A.z-K.box[1])})}
+  const[X,Z]=K.box,come=ss(-1,H1,s),go=ss(H6,H6+1.5,s),turn=ss(H3-.7,H4+.7,s)*2*PI,bob=sin(time*2.3)*.3,h=[X-(1-come)*34+go*go*46,15.5+bob+(1-come)*9+go*12,Z-(1-come)*12-go*10],m=heliAt(out,...h,.55*(1-go)+turn+go*1.5,(1-come)*.16+go*.2,sin(time*1.9)*.04-ss(H3-.7,H3,s)*(1-ss(H4,H4+.7,s))*.14),hook=tp(m,[0,-.7,.2]);
+  const out1=ss(H1-.5,H2,s),back=ss(H5+.05,H6+.1,s);K.L.forEach((q,i)=>{const w=q.an+turn,R=N<2?0:N<4?4.6:7,hg=[h[0]+sin(w)*R,h[1]-9.6+sin(time*2.6+i)*.25,h[2]+cos(w)*R],k=ss(H2,H3,s),l=ss(H4,H5,s),A=[q.A.x,q.A.y,q.A.z],Bp=[q.B.x,q.B.y,q.B.z];
+    let C=s<H4?V.mix(A,hg,k):V.mix(Bp,hg,1-l);C[1]+=sin((s<H4?k:l)*PI)*1.2;if(s<=H2)C=A;if(s>=H5)C=Bp;const y=s<H4?q.A.ry+turn*min(1,k):turnTo(q.A.ry+turn,q.B.ry,l),mid=(H3+H4)/2,sw=k*(1-l)*sin(time*3+i)*.07,big=1+k*(1-l)*.8;
+    out.push([carM[s<mid?q.from:q.to],mm(mm(T(...C),RY(y)),mm(RZ(sw),S(big))),q.c.me]);
+    if(q.from!=q.to&&abs(s-mid)<.3)for(let n=0;n<10;n++){const a=n*2.4,r=(s-mid+.3)*6;out.push([puff[n%5],mm(T(C[0]+cos(a)*r,C[1]+.6+sin(n*1.7)*r*.6,C[2]+sin(a)*r),mm(RY(a+time*6),S(.55)))])}
+    const e=out1*(1-back);if(e>.02){const g=V.mix(hook,[C[0],C[1]+1.75*big,C[2]],e);out.push([magM,mm(T(...g),RY(y))]);ropeTo(out,hook,[g[0],g[1]+.6,g[2]])}});
+  heli={h,box:K.box,s};const n=floor(s*11);if(trick.b!=n){trick.b=n;if(!go||s<H6+1)beep(n%2?74:62,.07)}const c=s<H2?0:s<H5?1:2;if(trick.t!=c){if(c==1){beep(560,.12);thud()}if(c==2)thud();trick.t=c}}
 // Nico as a magician: he waves his wand and all the cars take off, fly to their new places and land together
 let spell=null;const FLY=1.9,AIR=3.1;
 function magic(p,out){const K=plan(p),s=p.s-MOVE;if(!K.box){let a=99,b=-99,c=99,d=-99;for(const m of K.L)for(const q of[m.A,m.B]){a=min(a,q.x);b=max(b,q.x);c=min(c,q.z);d=max(d,q.z)}K.box=[(a+b)/2,(c+d)/2,b-a,d-c];
@@ -587,7 +603,7 @@ function magic(p,out){const K=plan(p),s=p.s-MOVE;if(!K.box){let a=99,b=-99,c=99,
 const flagM=mesh(()=>{DN=40;box(0,.2,0,.02,.72,.02,'#c79a5b');box(0,.57,0,.034,.034,.034,'#e2b23a');for(let i=0;i<8;i++)for(let j=0;j<6;j++)box(.035+i*.052,.525-j*.052-i*i*.0012,sin(i*.95)*.016,.053,.053,.012,(i+j)%2?'#f6f4ee':'#17181a')});
 function flagAt(out,am,ry,H){const h=tp(am,[0,-.33,.01]);out.push([flagM,mm(mm(T(...h),RY(ry)),mm(RZ(-.12+sin(time*3.4)*.16),S(H)))])}
 const hatM=mesh(()=>{DN=30;box(0,.12,0,.36,.022,.34,'#17181a');box(0,.225,0,.23,.2,.22,'#17181a');box(0,.148,0,.236,.036,.226,'#e8322b');box(.05,.2,.113,.05,.05,.01,'#f7c815',3)}),wandM=mesh(()=>{DN=30;box(0,-.33,.16,.022,.022,.36,'#17181a');box(0,-.33,.35,.026,.026,.05,'#f6f4ee',3);for(const[x,y]of[[0,0],[-.03,0],[.03,0],[0,.03],[0,-.03]])box(x,-.33+y,.39,.03,.03,.02,'#ffd21c',3)});
-function trickCars(p,out){if(p.h>1)return magic(p,out);if(p.h)return handCars(p,out);const K=nico(p,out),s=p.s-MOVE-1;K.L.forEach((m,j)=>{const u=s/DT-j;let q=u<.3?m.A:m.B,c=u<.3?m.from:m.to,P=[q.x,q.y,q.z],y=q.ry;
+function trickCars(p,out){if(p.h>1)return magic(p,out);if(p.h)return heliCars(p,out);const K=nico(p,out),s=p.s-MOVE-1;K.L.forEach((m,j)=>{const u=s/DT-j;let q=u<.3?m.A:m.B,c=u<.3?m.from:m.to,P=[q.x,q.y,q.z],y=q.ry;
     if(u>=.3&&u<.86){const k=ss(.36,.78,u),b=u<.58?m.A:m.B;let r=(m.B.ry-m.A.ry)%(2*PI);if(r>PI)r-=2*PI;if(r<-PI)r+=2*PI;y=m.A.ry+r*k;P=V.mix([b.x,b.y,b.z],nic.hand,nic.grip);c=m.sw?m.to:m.from;
       if(m.from!=m.to&&u>.5&&u<.68)for(let i=0;i<10;i++){const a=i*2.4,w=(u-.5)*22;out.push([puff[i%5],mm(T(P[0]+cos(a)*w,P[1]+.6+sin(i*1.7)*w*.6,P[2]+sin(a)*w),mm(RY(a+time*6),S(.55)))])}}
     out.push([carM[c],mm(T(...P),RY(y)),m.c.me])});
@@ -596,8 +612,8 @@ const p2=q=>q.s<FLY+.1;let look3=null,wasP=null;
 // everything that is said and shown around the change
 function turns(){if(!wis()||mode!='race')return;const p=phase(clock),q=wasP;wasP=p;const me=cars.find(c=>c.me);if(!q)return;const same=p.h==q.h,at=t=>same&&q.s<t&&p.s>=t,left=p.S-p.s;
   if(HEAT>45&&at(-30))pietSay('Nog 30 seconden!',2);
-  if(at(0)){spell=null;beep(330,.9);beep(247,.9);say(p.h<HEATS-1?'Stop!':'Tijd!');exc=1;look3=null;pietSay(p.h<HEATS-1?'Tijd! Nico, doe je wisseltruc!':'De tijd is om! Wat een race!',4)}
-  if(p.h<HEATS-1){if(at(MOVE+.1)){say('Jij rijdt nu: '+me.l.name,'Beurt '+(p.h+2)+' van '+HEATS);msgT=p.S-10.6;pietSay(['Hocus pocus, wisseltruc!','Let goed op mijn handen!','Abracadabra... vlieg, autootjes!'][p.h],p.h>1?4.5:p.h?3:5,0,0)}
+  if(at(0)){spell=heli=null;beep(330,.9);beep(247,.9);say(p.h<HEATS-1?'Stop!':'Tijd!');exc=1;look3=null;pietSay(p.h<HEATS-1?'Tijd! Nico, doe je wisseltruc!':'De tijd is om! Wat een race!',4)}
+  if(p.h<HEATS-1){if(at(MOVE+.1)){say('Jij rijdt nu: '+me.l.name,'Beurt '+(p.h+2)+' van '+HEATS);msgT=p.S-10.6;pietSay(['Hocus pocus, wisseltruc!','Hou je vast! Ik vlieg ze wel even!','Abracadabra... vlieg, autootjes!'][p.h],p.h>1?4.5:p.h?3:5,0,0)}
     if(at(p.S-7.15)){msgT=0;pietSay('Kijk, daar staat jouw auto!',1.9)}
     if(same&&p.s>0&&left<=5&&Math.ceil(p.S-q.s)>Math.ceil(left)&&left>0)tick(Math.ceil(left))}
   if(!same){beep(880,.6);$('msg').textContent='';msgT=0;cheer(.4);pietSay('Start!',.9,1)}
@@ -777,7 +793,7 @@ function camera(dt,asp){if(stage)return stageCam(dt,asp);const me=cars.find(c=>c
     if(m=='Achter'||m=='In de auto'){const q=pose(me),o=off(me.i),b=at(me.d-9),a=at(me.d+6),low=q.y<1?1-ss(4,10,hypot(q.x-BRIDGE.x,q.z-BRIDGE.z)):0;
       e=[b.x-b.tz*o,max(q.y,b.y)+mix(7.2,1.8,low),b.z+b.tx*o];t=[a.x-a.tz*o,a.y+.2,a.z+a.tx*o];if(!p)t=V.mix(t,pp,.6);f=asp<1?1.25:.95;r=p?7:4}
     else if(m=='Start'){const q=pose(me),low=q.y<1&&hypot(q.x-BRIDGE.x,q.z-BRIDGE.z)<9,a=.5+time*.12%1*.0+(cnt||0)*.05,L=asp<1?8.2:7;e=[pp[0]+q.tx*L*cos(a)-q.tz*L*sin(a),pp[1]+(low?1.7:4.4),pp[2]+q.tz*L*cos(a)+q.tx*L*sin(a)];t=[pp[0],pp[1]+(asp<1?1.1:-.1),pp[2]];f=.88;r=9}
-    else if(m=='Wissel'){const H2=phase(clock).h;if(H2>1){const q=spell&&spell.s<8?spell:null;if(!q||p2(q)){const n=q?q.nic:[-18,0,-14];t=[n[0]+.5,n[1]+(asp<1?16:14),n[2]];e=[n[0]+5,n[1]+13.5,min(n[2]+(asp<1?27:19),40)];f=asp<1?.95:.8;r=5}else{const[X,Z,w,h]=q.box,F=asp<1?1:.85,D=clamp(max((w+9)/(2*Math.tan(F/2)*asp),(h+12)/(2*Math.tan(F/2))),20,58);t=[X,2,Z-(asp<1?D*.13:D*.06)];e=[X+2,min(38,D*.66+3),min(Z+D*.75,39)];f=F;r=5}}else{t=look3||(H2?pp:[-22,4,-14]);if(H2){t=[t[0],t[1]+(asp<1?2.6:1.2),t[2]];e=[t[0]*.94+4,13,min(t[2]+14.5,37)];f=asp<1?1.12:.9;r=7}else e=[t[0]*.86+4,19+max(0,t[2]+(asp<1?26:21)-37)*.45,min(t[2]+(asp<1?26:21),37)];if(!H2){f=asp<1?1.14:.82;r=4}}}
+    else if(m=='Wissel'){const H2=phase(clock).h;if(H2>1){const q=spell&&spell.s<8?spell:null;if(!q||p2(q)){const n=q?q.nic:[-18,0,-14];t=[n[0]+.5,n[1]+(asp<1?16:14),n[2]];e=[n[0]+5,n[1]+13.5,min(n[2]+(asp<1?27:19),40)];f=asp<1?.95:.8;r=5}else{const[X,Z,w,h]=q.box,F=asp<1?1:.85,D=clamp(max((w+9)/(2*Math.tan(F/2)*asp),(h+12)/(2*Math.tan(F/2))),20,58);t=[X,2,Z-(asp<1?D*.13:D*.06)];e=[X+2,min(38,D*.66+3),min(Z+D*.75,39)];f=F;r=5}}else if(H2){const q=heli,F=asp<1?1:.85,s=q?.s;if(!q||s<1.6){const n=q?q.h:[0,22,0];t=[n[0],n[1]+1,n[2]];e=[n[0]+7,n[1]+3,min(n[2]+(asp<1?25:19),40)];f=asp<1?1:.85;r=6}else{const[X,Z,w,h]=q.box,D=clamp(max((w+9)/(2*Math.tan(F/2)*asp),(h+22)/(2*Math.tan(F/2))),46,58);t=[X,7,Z-D*.04];e=[X+3,min(37,D*.55+5),min(Z+D*.8,39.5)];f=F;r=4}}else{t=look3||[-22,4,-14]; e=[t[0]*.86+4,19+max(0,t[2]+(asp<1?26:21)-37)*.45,min(t[2]+(asp<1?26:21),37)];if(!H2){f=asp<1?1.14:.82;r=4}}}
     else if(m=='Zijlijn'){const l=me.i,b=sin(time*1.1)*.05,q=pose(me),lead=me.st=='on'?1.5+me.v*.06:0,d0=pp[0]-DX(l);
       // eyes of the driver standing at your own spot, leaning a little with the car
       const d=hypot(pp[0]-DX(l),pp[2]-39);
@@ -824,7 +840,7 @@ const hush=()=>{sayT=0;sayQ=null;sayWait=3;prevPos=0;topT=8;$('talk').classList.
 let talker=1;function pietSay(t,d,big,who=1){talker=who;$('tn').textContent=who?'Piet':'Nico';$('ts').textContent=t;{const k=$('talk');k.classList.toggle('big',!!big);if(big){k.classList.remove('cpop');void k.offsetWidth;k.classList.add('cpop')}}$('talk').classList.add('on');sayT=d;sayQ=null;sayWait=max(sayWait,2.5)}
 const tick=n=>{if(n>5){if(n==7)pietSay('Kijk, daar staat jouw auto!',1.8);return}beep(440,.18);pietSay(['','Eén!','Twee!','Drie!','Vier!','Vijf!'][n],1.3,1)};
 let steer=0;function hosts(out,sw){const menu=mode=='menu',pc=menu?laneAt():0,wide=W>H,sz=menu?(wide?2.2:1.75):17.5,ro=menu?.72:.3,Z=menu?25.2:-19,X=menu?pc.x-(pc.z-Z)*.95-.25:-24,happy=max(exc,menu?ss(0,.4,spin):0);
-  for(const k of[0,1]){if(sw&&(sw.s>=MOVE&&!k&&sw.h!=1||hypot(ce[0]+24,ce[2]+19)<27))continue;const t=time+k*.37,sd=k?1:-1,laugh=happy>.15||sin(time*.8+k*1.9)>-.1,bob=abs(sin(t*(happy>.15?8:3.2)))*(happy>.15?.09:.014),sway=sin(time*1.6)*.045;
+  for(const k of[0,1]){if(sw&&(sw.s>=MOVE&&!k||hypot(ce[0]+24,ce[2]+19)<27))continue;const t=time+k*.37,sd=k?1:-1,laugh=happy>.15||sin(time*.8+k*1.9)>-.1,bob=abs(sin(t*(happy>.15?8:3.2)))*(happy>.15?.09:.014),sway=sin(time*1.6)*.045;
     const m=mm(mm(T(X,menu?-.06:FL,Z),RY(ro)),mm(S(sz),mm(T(sd*.215,bob,k?-.02:.02),RZ(sway+sin(t*2.1)*.02)))),P=hostM[k];out.push([P.body,m]);
     out.push([P.head[laugh&&sin(time*17+k*2)>-.55?1:0],mm(m,mm(T(0,.845+(laugh?abs(sin(time*8.5+k))*.008:0),.005),mm(RY(sin(time*.9+k*2.2)*.3-sd*.12),RZ(sin(time*1.7+k)*.07+sd*-.05))))]);
     const count=mode=='count'||wis()&&mode=='race'&&phase(clock).s>phase(clock).S-3.2&&phase(clock).h<HEATS-1,up=happy>.15?2.75+sin(time*13+k)*.3:k?(count?2.9:1.95+sin(time*3.4)*.4):(sin(time*.55)>0?2.55+sin(time*9)*.38:.35+sin(time*2)*.06);
