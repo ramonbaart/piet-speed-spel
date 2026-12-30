@@ -87,7 +87,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
 .tiles button,.sheet .item{background:#2a2c30;font-size:17px;font-weight:900;height:58px;padding:0 2px}
 .tiles small{display:block;font-size:14px;font-weight:500;color:#b9bdc0;margin-bottom:5px}
-.tiles.t6{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles.t6 button{grid-column:span 2;font-size:16px;height:50px!important}.tight .tiles.t6 button{height:44px!important}.tiles.t6 button:nth-child(-n+2){grid-column:span 3}.tiles.t6 small{margin-bottom:2px;white-space:nowrap}.hs svg{width:100%;height:32px;display:block}.short .hs svg{height:27px}.tight .swt button{height:33px}.tight .swt{margin-top:5px}.tight .hs svg{height:28px}.tiles.t2{grid-template-columns:repeat(2,minmax(0,1fr))}.setup .tiles.t2 button,#online .tiles.t2 button{height:50px;font-size:16px}.setup .tiles.t2 small{margin-bottom:2px}.go{width:100%;min-height:62px;font-size:28px;font-weight:900;margin-top:10px;background:var(--red);transition:transform .1s}.go:active{transform:scale(.97)}
+.tiles.t6{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles.t6 button{grid-column:span 2;font-size:16px;height:50px!important}.tight .tiles.t6 button{height:44px!important}.tiles.t6 .lvl{grid-column:span 4;position:relative;text-align:left;padding:3px 62px 5px 10px;line-height:1.1}.lvl small{margin:0!important}.lvn{display:block;font-size:18px;line-height:1.15;font-weight:900;white-space:nowrap}.lvb{position:absolute;right:9px;bottom:9px;display:flex;align-items:flex-end;gap:2px}.lvb i{width:8px;box-shadow:0 0 0 1px #0008}.lvl.pop .lvb{animation:lvp .3s}@keyframes lvp{40%{transform:scale(1.25)}}.tiles.t6 small{margin-bottom:2px;white-space:nowrap}.hs svg{width:100%;height:32px;display:block}.short .hs svg{height:27px}.tight .swt button{height:33px}.tight .swt{margin-top:5px}.tight .hs svg{height:28px}.tiles.t2{grid-template-columns:repeat(2,minmax(0,1fr))}.setup .tiles.t2 button,#online .tiles.t2 button{height:50px;font-size:16px}.setup .tiles.t2 small{margin-bottom:2px}.go{width:100%;min-height:62px;font-size:28px;font-weight:900;margin-top:10px;background:var(--red);transition:transform .1s}.go:active{transform:scale(.97)}
 .tools{display:flex;gap:8px;margin-top:8px}.tools button{flex:1 1 auto;background:none;font-size:15px;color:#d5d7d9;padding:0 4px}
 .tight .road.home{padding:18px 14px 8px}.tight #pick button{height:42px}.tight #nm{font-size:22px}.tight #nm small{font-size:14px}.tight .wide{margin-top:6px;height:50px}.tight .tiles button{height:46px}.tight .tiles small{margin-bottom:2px}.tight .home .two .go{min-height:50px;margin-top:6px;font-size:24px}.tight .tools{margin-top:0}.tight .tools button{min-height:40px}
 .tight #logo{width:58%;margin-top:44px}.tight #homeb .go{min-height:56px;font-size:25px}.tight #homeb #goOn{font-size:min(25px,6.4vw)}.tight #homeb{gap:10px;padding-bottom:16px}
@@ -127,7 +127,7 @@ h2{margin:0;font-weight:900;font-size:34px;line-height:1}
 <div class="road home" id="setup" hidden><div id="pick"><button id="prev" aria-label="Vorige auto"><svg width="26" height="26" viewBox="0 0 26 26" fill="#fff"><path d="M18 3v20L5 13z"/></svg></button><div id="nm" aria-live="polite"></div><button id="next" aria-label="Volgende auto"><svg width="26" height="26" viewBox="0 0 26 26" fill="#fff"><path d="M8 3v20l13-10z"/></svg></button></div>
 <div id="dots"></div>
 <button id="trk" class="wide" aria-label="Volgende baan"></button>
-<div class="tiles t6"><button id="oWis"></button><button id="oLaps"></button><button id="oN"></button><button id="oAi"></button><button id="oMag"></button></div>
+<div class="tiles t6"><button id="oWis"></button><button id="oLaps"></button><button id="oN"></button><button id="oAi" class="lvl"></button><button id="oMag"></button></div>
 <div class="two bk"><button class="go alt" id="toHome">Terug</button><button class="go" id="go">Start!</button></div></div></section>
 <section id="psheet" class="sheet" hidden><div class="road"><h2 id="ph">Pauze</h2><div class="items"><button class="item" id="cam"></button><button class="item bS"></button><button class="item bM"></button><button class="item" id="bT"></button><button class="item bR"></button><button class="item bF">Volledig scherm</button></div>
 <p class="note" id="note2" hidden></p><div class="two"><button class="go" id="resume">Verder</button><button class="go alt" id="quit">Stoppen</button></div></div></section>
@@ -519,11 +519,12 @@ const prof={};
 function profile(l){const k=l+':'+grip;if(prof[k])return prof[k];const o=off(l),n=P.length,a=new Float32Array(n);
   for(let i=0;i<n;i++){const q=P[i].k,r=abs(q)?(1-o*q)/abs(q):1e9;a[i]=min(VMAX,sqrt(grip*r))}
   for(let t=0;t<2;t++)for(let i=n-1;i>=0;i--){const j=(i+1)%n;a[i]=min(a[i],sqrt(a[j]*a[j]+2*BRK*.72*P.d))}return prof[k]=a}
+const LVS=[.75,.82,.89,.935,.98],LVN=['Makkelijk','Normaal','Moeilijk','Expert','Kampioen'],LVC=['#5fc24a','#b5d334','#f7c815','#f08a1d','#e8322b'],lvTile=n=>`<small>Niveau ${n+1} van 5</small><span class="lvn">${LVN[n]}</span><span class="lvb">${LVC.map((c,i)=>`<i style="height:${8+i*4}px;background:${i<=n?LVC[n]:'#53575c'}"></i>`).join('')}</span>`;
 const LNS=[[],[0,1,2,3,4,5],[2,3],[1,2,3],[1,2,3,4],[0,1,2,3,4],[0,1,2,3,4,5]],MID=[2,3,1,4,0,5];      // which lanes are used with n cars (alone: any lane)
 // online the players keep the lane they chose; computers fill the middle lanes up to the chosen number of cars
 const lanesFor=(n,H)=>{const L=[...H];for(const i of MID)if(L.length<n&&!L.includes(i))L.push(i);return L.sort()};
 const raceLanes=()=>mode=='menu'?LNS[6]:net.race?net.lanes:set.n==1?[set.lane]:LNS[set.n];
-function grid(){setTrack(set.track);grip=(set.mag?114:80)*TRACKS[set.track].g;const lv=[.75,.82,.89][set.ai];
+function grid(){setTrack(set.track);grip=(set.mag?114:80)*TRACKS[set.track].g;const lv=LVS[set.ai]??.82;
   wasP=null;HEAT=set.heat||180;const LL=raceLanes();if(mode!='menu')drawNames();SWAP=SWAPX||12.4+1.6*LL.length;SWAP2=SWAPX||10.9+1.5*LL.length;SWAP3=SWAPX||15.8;ring(LL);cars=LL.map(i=>({id:i,i,l:LANES[i],d:TRACKS[set.track].name=='De Lus'?-22:-25,v:0,slip:0,yaw:0,yv:0,load:0,lap:0,lapT:0,last:0,best:0,st:'on',me:mode=='race'&&i==set.lane,skill:lv+(Math.random()-.5)*.05,push:0,end:0,off:0}));
   if(tr&&mode!='menu')cast();clock=0;finished=0;shown=0}
 let quiet=0;                     // true while a computer car is worked out again after a late message
@@ -757,7 +758,7 @@ let scrub;function engines(dt){if(!ac)return;const t=ac.currentTime;if(!scrub){c
   music(stage&&stage.off?'off':paused?'pause':mode=='menu'||me?.end?'menu':mode=='count'?'count':last?'last':'race')}
 
 /* ───────── Camera ───────── */
-const starting=()=>mode=='count'?cnt>1.95:wis()&&mode=='race'&&(p=>p.h<HEATS-1&&p.s>=p.S-7.2&&p.S-p.s>1.9)(phase(clock));
+const starting=()=>mode=='count'?cnt>5.75:wis()&&mode=='race'&&(p=>p.h<HEATS-1&&p.s>=p.S-7.2&&p.S-p.s>5.75)(phase(clock));
 const fresh=()=>mode=='count'||mode=='race'&&(wis()?(p=>p.s+HEAT<3||p.h<HEATS-1&&p.s>=p.S-7.2)(phase(clock)):clock<3);
 const viewNow=()=>starting()?'Start':swapping()?'Wissel':CAMS[camMode];let lastView='',glide=0;const CAMS=['Zijlijn','Achter','In de auto','Boven'];let shX=0,shY=0,ce=[0,30,46],ct=[0,0,0],cu=[0,1,0],cf=.9,snap=1;
 let ldir=null,wasIn=0;
@@ -769,8 +770,8 @@ function spotAt(dt){const to=front(),w=6.5;if(snap){mL=to;mV=0}else{const e=Math
 function camera(dt,asp){if(stage)return stageCam(dt,asp);const me=cars.find(c=>c.me);let e,t,u=[0,1,0],f=.95,r=6;
   shX=shY=0;if(mode=='menu'||!me){const p=spotAt(dt),pr=asp<1;spin=max(0,spin-dt*1.3);const a=.74+.2*sin(time*.35),sh=!pr&&innerHeight<560||!pr&&isRot,R=pr?6.6:sh?6.2:5.3;
     e=[p.x+cos(a)*R,p.y+1.35+.25*sin(time*.5),p.z+sin(a)*R*.95];t=[p.x-.02,p.y+.5,p.z];f=pr?.92:.8;r=9;if(pr){const k=$(pg=='setup'?'setup':'homeb').offsetTop/H,y=(k>.2?1-2*k:-.2)+(pg=='setup'?.215:.25);shY=mY=snap||mY==null?y:mix(mY,y,1-Math.exp(-6*dt))}else shX=sh?-.5:-.42,shY=sh?-.54:-.44}
-  else{const p=me.st=='on'?pose(me):null,pp=p?[p.x,p.y,p.z]:me.p,m=viewNow();let slowly=0;if(m!=lastView){if(lastView=='Start')glide=1.3;else snap=1;lastView=m}glide=max(0,glide-dt)
-    if(m=='In de auto'&&p&&!(glide>.6)){const C=carMat(me),o=off(me.i),a=at(me.d+5.5),sh=me.v/VMAX*.006,q1=tp(C,[4,.35,0]);
+  else{const p=me.st=='on'?pose(me):null,pp=p?[p.x,p.y,p.z]:me.p,m=viewNow();let slowly=0;if(m!=lastView){if(lastView=='Start')glide=.8;else snap=1;lastView=m}glide=max(0,glide-dt)
+    if(m=='In de auto'&&p&&!(glide>.3)){const C=carMat(me),o=off(me.i),a=at(me.d+5.5),sh=me.v/VMAX*.006,q1=tp(C,[4,.35,0]);
       ce=tp(C,[-.25,.745+sin(time*47)*sh,sin(time*31)*sh*.6]);const want=V.mix(q1,[a.x-a.tz*o,a.y+.3,a.z+a.tx*o],.55),dir=V.norm(V.sub(want,ce));
       ldir=snap||!ldir?dir:V.norm(V.mix(ldir,dir,1-Math.exp(-16*dt)));ct=V.add(ce,V.mul(ldir,5));cu=[0,1,0];cf=asp<1?1.3:1.02;snap=0;wasIn=1;return}
     if(wasIn){wasIn=0;snap=1}
@@ -786,7 +787,7 @@ function camera(dt,asp){if(stage)return stageCam(dt,asp);const me=cars.find(c=>c
       const k=asp<1?.74:.6;t=[mix(1,pp[0]+q.tx*lead,k),mix(0,pp[1],k),mix(4,pp[2]+q.tz*lead,k)];
       f=asp<1?mix(1.42,1.08,ss(20,75,d)):mix(1.12,.76,ss(22,75,d));r=8;{const z=ss(30,68,d);f*=1-.3*z;t=V.mix(t,[pp[0]+q.tx*lead,pp[1],pp[2]+q.tz*lead],.6*z)}}
     else{f=.9;const q=pose(me),on=me.st=='on',a=on?1.2+me.v*.3:0,X=pp[0]+q.tx*a,Z=pp[2]+q.tz*a,h=asp<1?35:23;e=[X,h,Z];t=[X,0,Z-.01];u=[0,0,-1];r=on?7:4}}
-  if(glide>0)r=min(r,mix(9,3.2,glide/1.3));const k=snap?1:1-Math.exp(-r*dt);snap=0;ce=V.mix(ce,e,k);ct=V.mix(ct,t,k);cf=mix(cf,f,k);cu=u;if(dbg)[ce,ct,cf]=dbg}
+  if(glide>0)r=min(r,mix(11,4,glide/.8));const k=snap?1:1-Math.exp(-r*dt);snap=0;ce=V.mix(ce,e,k);ct=V.mix(ct,t,k);cf=mix(cf,f,k);cu=u;if(dbg)[ce,ct,cf]=dbg}
 
 /* ───────── Frame ───────── */
 let dbg,W=0,H=0,q=1,slow=0,scrN=0;
@@ -896,12 +897,12 @@ function frame(t){requestAnimationFrame(frame);const raw=(t-lastT)/1000;lastT=t;
 
 /* ───────── Interface ───────── */
 const save=()=>{try{localStorage.pietspeedspel=JSON.stringify(net.solo?{...set,...net.solo}:set)}catch{}};
-const OPT={oWis:['wis','Spel',[[0,'Rondes'],[1,'Wisselrace']]],oLaps:['laps','Rondes',[[3,'3'],[5,'5'],[10,'10'],[20,'20']]],oAi:['ai','Tegenstanders',[[0,'Rustig'],[1,'Goed'],[2,'Snel']]],oN:['n','Auto’s',[[6,'6'],[5,'5'],[4,'4'],[3,'3'],[2,'2'],[1,'1 (alleen)']]],oMag:['mag','Magneten',[[1,'Aan'],[0,'Uit']]]};
+const OPT={oWis:['wis','Spel',[[0,'Rondes'],[1,'Wisselrace']]],oLaps:['laps','Rondes',[[3,'3'],[5,'5'],[10,'10'],[20,'20']]],oAi:['ai','Tegenstanders',LVN.map((n,i)=>[i,n])],oN:['n','Auto’s',[[6,'6'],[5,'5'],[4,'4'],[3,'3'],[2,'2'],[1,'1 (alleen)']]],oMag:['mag','Magneten',[[1,'Aan'],[0,'Uit']]]};
 set.lane=clamp(set.lane|0,0,NL-1);
 if(!LNS[set.n|0]?.length)set.n=6;if(!LNS[set.n].includes(set.lane))set.lane=2;
 let pg='home';const front=()=>pg=='setup'?set.lane:0;
 function page(p){pg=p;$('setup').hidden=p!='setup';$('homeb').hidden=p!='home';$('menu').className=p;showcase();spin=.6;screen()}
-function tiles(){for(const id in OPT){const[k,n,l]=OPT[id],i=max(0,l.findIndex(o=>o[0]==set[k]));set[k]=l[i][0];$(id).innerHTML=`<small>${n}</small>${l[i][1]}`;if(k=='laps'&&set.wis)$(id).innerHTML='<small>Tijd</small>4 × '+heatTxt(set.heat);$(id).onclick=()=>{if(k=='laps'&&set.wis){set.heat=HT[(HT.indexOf(set.heat)+1)%4];save();tiles();return}set[k]=l[(i+1)%l.length][0];save();if(k=='laps'&&set.wis)return;if(k=='n'){okLane();showcase()}tiles();if(k=='mag'){const w=cars.map(c=>c.d);grid();cars.forEach((c,j)=>c.d=w[j]);showcase()}}}
+function tiles(){for(const id in OPT){const[k,n,l]=OPT[id],i=max(0,l.findIndex(o=>o[0]==set[k]));set[k]=l[i][0];$(id).innerHTML=`<small>${n}</small>${l[i][1]}`;if(k=='ai')$(id).innerHTML=lvTile(set.ai);if(k=='laps'&&set.wis)$(id).innerHTML='<small>Tijd</small>4 × '+heatTxt(set.heat);$(id).onclick=()=>{if(k=='laps'&&set.wis){set.heat=HT[(HT.indexOf(set.heat)+1)%4];save();tiles();return}set[k]=l[(i+1)%l.length][0];save();if(k=='laps'&&set.wis)return;if(k=='n'){okLane();showcase()}tiles();if(k=='ai'){beep(330*1.19**set.ai,.12);$('oAi').classList.add('pop');setTimeout(()=>$('oAi').classList.remove('pop'),320)}if(k=='mag'){const w=cars.map(c=>c.d);grid();cars.forEach((c,j)=>c.d=w[j]);showcase()}}}
   let d='';for(let i=0;i<P.length;i+=14)d+=(i?'L':'M')+P[i].x.toFixed(1)+' '+P[i].z.toFixed(1);const best=set.rec[set.track+(set.mag?'m':'n')];
   $('trk').innerHTML=`<svg viewBox="-35 -42 70 80"><path d="${d}Z" fill="none" stroke="#f6f4ee" stroke-width="6.5" stroke-linejoin="round"/><path d="M10.500 17h11" stroke="#e8322b" stroke-width="6"/></svg><span><b>${TRACKS[set.track].name}</b><small>${best?'Jouw beste ronde: '+best.toFixed(2)+' s':`Baan ${set.track+1} van ${TRACKS.length}`}</small></span>`;
   $('trk').onclick=()=>{set.track=(set.track+1)%TRACKS.length;save();const w=cars.map(c=>c.d);grid();cars.forEach((c,j)=>c.d=w[j]);tiles();showcase();screen()};
@@ -954,7 +955,7 @@ async function connect(){if(net.db)return;const c=window.PIET_FIREBASE;if(!c||!c
 /* hubs */
 const slotsOf=h=>h&&h.slots?Array.from({length:NL},(_,i)=>h.slots[i]||null):Array(NL).fill(null);
 const me4=()=>({uid:net.uid,nick:set.nick,ready:false});
-const dec=c=>{const L=Math.ceil(c.laps-1e-6);return{track:c.track,laps:L,ai:c.ai,mag:c.mag,n:clamp(6-Math.round((L-c.laps)*100),1,6)}},enc=({n,...c})=>({...c,laps:+(c.laps-(6-n)/100).toFixed(2)});
+const dec=c=>{const L=Math.ceil(c.laps-1e-6);return{track:c.track,laps:L,ai:clamp(Math.round(c.ai*2),0,4),mag:c.mag,n:clamp(6-Math.round((L-c.laps)*100),1,6)}},enc=({n,...c})=>({...c,ai:c.ai/2,laps:+(c.laps-(6-n)/100).toFixed(2)});
 const busy=h=>{if(!h.go)return false;const L=Math.ceil(h.cfg.laps-1e-6);return srv()<h.go.at+(WL[L]?WL[L]*HEATS+18.2*3+15:L*13+8)*1000};
 const lapsCfg=()=>+((set.wis?WN[max(0,HT.indexOf(set.heat))]:set.laps)-(6-set.n)/100).toFixed(2),uncfg=c=>{const d=dec(c);return{n:d.n,...(WL[d.laps]?{wis:1,heat:WL[d.laps]}:{wis:0,laps:d.laps})}};
 const taken=h=>slotsOf(h).flatMap((q,i)=>q?[i]:[]);
@@ -965,7 +966,7 @@ function openList(){net.page='list';net.err='';drawNet();connect().then(()=>{if(
     if(net.want){const w=net.want;net.want=null;joinHub(w)}}).catch(fail)}
 const closeList=()=>{if(listOff){listOff();listOff=null}};
 function fail(e){console.warn(e);net.err=String(e?.message||e)=='setup'?'Online racen staat nog niet aan. Vul eerst config.js in.':'Geen verbinding. Check je internet en probeer het nog eens.';drawNet()}
-async function createHub(open){try{await connect();for(let t=0;t<6;t++){const id=code4(),h={host:net.uid,open,made:net.F.serverTimestamp(),cfg:{track:set.track,laps:lapsCfg(),ai:max(1,set.ai),mag:set.mag},slots:{[set.lane]:me4()}};
+async function createHub(open){try{await connect();for(let t=0;t<6;t++){const id=code4(),h={host:net.uid,open,made:net.F.serverTimestamp(),cfg:{track:set.track,laps:lapsCfg(),ai:set.ai/2,mag:set.mag},slots:{[set.lane]:me4()}};
       try{await net.F.set(R('hubs/'+id),h);return enter(id,set.lane)}catch(e){if(t==5)throw e}}}catch(e){fail(e)}}
 async function joinHub(id){id=id.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);try{await connect();const h=(await net.F.get(R('hubs/'+id))).val();if(!h||!slotsOf(h).some(Boolean)){net.err='Er is geen hub met code '+id+'.';return drawNet(),false}
     const S=slotsOf(h),M=LNS[max(2,dec(h.cfg).n)],free=[...(M.includes(set.lane)?[set.lane]:[]),...M,...MID].filter((k,i,a)=>!S[k]&&a.indexOf(k)==i);
@@ -981,8 +982,8 @@ function hubChanged(h){if(!net.id)return;if(!h)return leaveHub('Deze hub is gesl
   if(S[net.k]?.uid!=net.uid){if(net.on)return leaveHub('Je bent uit de hub.');return}
   // the host is gone: the first remaining player takes over
   if(!S.some(s=>s?.uid==h.host)&&S.find(Boolean).uid==net.uid)net.F.set(R(`hubs/${net.id}/host`),net.uid).catch(()=>{});
-  const c=h.cfg,ch=['track','ai','mag'].some(q=>set[q]!=c[q])||lapsCfg()!=c.laps||set.lane!=net.k;
-  if(!net.race&&ch){Object.assign(set,{track:min(c.track,TRACKS.length-1),...uncfg(c),ai:c.ai,mag:c.mag,lane:net.k});menu()}
+  const c=h.cfg,ch=['track','mag'].some(q=>set[q]!=c[q])||set.ai!=dec(c).ai||lapsCfg()!=c.laps||set.lane!=net.k;
+  if(!net.race&&ch){Object.assign(set,{track:min(c.track,TRACKS.length-1),...uncfg(c),ai:dec(c).ai,mag:c.mag,lane:net.k});menu()}
   const g=h.go;if(net.seen===undefined)net.seen=g&&srv()>g.at-1500?g.race:0;
   if(g&&g.race!=net.seen){net.seen=g.race;if(g.grid['k'+net.k]==net.uid&&srv()<g.at+1500)startNet(g,c)}
   if(!net.race){const M=LNS[max(2,dec(c).n)],out=S.findIndex((q,i)=>q&&!M.includes(i)),to=M.find(i=>!S[i]);if(out==net.k&&to!=null&&!net.moving){net.moving=1;setTimeout(()=>{net.moving=0;if(net.id&&!net.race)takeLane(to)},250)}}
@@ -999,8 +1000,8 @@ function hostStart(){const g={};slotsOf(net.hub).forEach((s,i)=>{if(s)g['k'+i]=s
 
 /* the race */
 const seeded=n=>{let s=(n*48271+11)%2147483647||7;for(let i=0;i<5;i++)s=s*16807%2147483647;const f=()=>(f.s=f.s*16807%2147483647)/2147483647;f.s=s;return f};
-function startNet(g,c){Object.assign(set,{track:min(c.track,TRACKS.length-1),...uncfg(c),ai:c.ai,mag:c.mag,lane:net.k});net.race=g.race;net.at=g.at;net.grid=g.grid;net.buf={};net.names={};net.lanes=lanesFor(set.n,Object.keys(g.grid).map(k=>+k[1]));net.sent=0;net.ev=[];net.said={};net.emS={};net.em=0;net.emT=0;slotsOf(net.hub).forEach((s,i)=>{if(s&&g.grid['k'+i]==s.uid)net.names[i]=s.nick});
-  net.page='race';start();const lv=[.75,.82,.89][set.ai];cars.forEach(q=>{q.rnd=seeded(g.race*131+q.i*17+3);q.skill=lv+(q.rnd()-.5)*.05;q.kind=q.me?'me':'';q.simT=0;q.offN=0});net.F.update(R(`hubs/${net.id}/slots/${net.k}`),{ready:false}).catch(()=>{});drawNet()}
+function startNet(g,c){Object.assign(set,{track:min(c.track,TRACKS.length-1),...uncfg(c),ai:dec(c).ai,mag:c.mag,lane:net.k});net.race=g.race;net.at=g.at;net.grid=g.grid;net.buf={};net.names={};net.lanes=lanesFor(set.n,Object.keys(g.grid).map(k=>+k[1]));net.sent=0;net.ev=[];net.said={};net.emS={};net.em=0;net.emT=0;slotsOf(net.hub).forEach((s,i)=>{if(s&&g.grid['k'+i]==s.uid)net.names[i]=s.nick});
+  net.page='race';start();const lv=LVS[set.ai]??.82;cars.forEach(q=>{q.rnd=seeded(g.race*131+q.i*17+3);q.skill=lv+(q.rnd()-.5)*.05;q.kind=q.me?'me':'';q.simT=0;q.offN=0});net.F.update(R(`hubs/${net.id}/slots/${net.k}`),{ready:false}).catch(()=>{});drawNet()}
 const human=i=>{const u=net.grid['k'+i];return!!u&&net.hub?.slots?.[i]?.uid==u};
 function posChanged(v){for(const k in v){if(+k==net.k||net.raw[k]===v[k])continue;net.raw[k]=v[k];const a=v[k].split('|').map(Number);if(a[0]!=net.race)continue;const b=net.buf[k]=net.buf[k]||[];(v[k].split('|')[10]||'').split(',').forEach(q=>{const[n,m]=q.split('.').map(Number);if(n>0&&m>=0&&m<24)addHit(byId(m>>2),n,m&3);else if(m>=32&&m<1300)addHit(byId((m-32)%6),n,m);else if(m==24&&byId(k)&&byId(k).kn!==n){byId(k).kn=n;tikt(byId(k))}});b.push({t:a[1],d:a[2],v:a[3],yaw:a[4],off:a[5],last:a[6],best:a[7],end:a[8]});heard(+k,a[9]);if(b.length>30)b.shift()}}
 function send(c,T){const t=performance.now();if(t-net.sent<(c.end?900:125)&&c.off==net.so&&!!c.end==net.se)return;net.sent=t;net.so=c.off;net.se=!!c.end;
@@ -1065,12 +1066,12 @@ function drawNet(){const el=$('online'),pg=net.page;el.hidden=!(pg=='list'||pg==
     <h3>Open hubs</h3><div class="hubs">${!L?(net.err?'':'<p class="hint">Hubs zoeken…</p>'):L.length?L.map(q=>{const S=slotsOf(q),hn=S.find(s=>s?.uid==q.host)||S.find(Boolean);return`<button class="hub" data-a="join" data-id="${q.id}" ${q.n==NL?'disabled':''}>${mini(min(q.cfg.track,TRACKS.length-1))}<span><b>${esc(hn.nick)}</b><small>${TRACKS[min(q.cfg.track,TRACKS.length-1)].name}, ${(L=>WL[L]?'Wisselrace 4 × '+heatTxt(WL[L]):L+' rondes')(dec(q.cfg).laps)}${busy(q)?', nu bezig':''}</small></span><em>${q.n}/${NL}</em></button>`}).join(''):'<p class="hint">Nog geen open hubs. Begin er zelf een!</p>'}</div>
     <div class="join"><input id="code" maxlength="4" placeholder="Code" autocomplete="off" autocapitalize="characters" aria-label="Hubcode"><button class="item" data-a="code">Meedoen met code</button></div>
     <button class="go alt sm" data-a="close">Terug</button>`}
-  else{const q=net.hub;if(!q)h='<h2>Even wachten…</h2>';else{const S=slotsOf(q),H=amHost(),c=dec(q.cfg),RL=lanesFor(c.n,taken(q)),T=min(c.track,TRACKS.length-1),n=S.filter(Boolean).length,rd=S.filter(s=>s&&(s.ready||s.uid==q.host)).length,rv=['Rustig','Goed','Snel'],my=S[net.k],lk=H?'':'disabled',rc=busy(q)&&!net.race;
+  else{const q=net.hub;if(!q)h='<h2>Even wachten…</h2>';else{const S=slotsOf(q),H=amHost(),c=dec(q.cfg),RL=lanesFor(c.n,taken(q)),T=min(c.track,TRACKS.length-1),n=S.filter(Boolean).length,rd=S.filter(s=>s&&(s.ready||s.uid==q.host)).length,my=S[net.k],lk=H?'':'disabled',rc=busy(q)&&!net.race;
     h=`<div class="hh"><h2>Hub ${net.id}</h2><button class="item" data-a="open" ${lk}>${q.open?'Voor iedereen':'Alleen met code'}</button></div>${err}
     <div class="two"><button class="item" data-a="copy">Kopieer link</button><button class="item" data-a="qr">${showQr?'Verberg QR-code':'QR-code'}</button></div>${showQr?qrSvg(link()):''}
     <div class="lanes">${S.map((s,i)=>{const l=LANES[i];return s?`<div class="lane ${i==net.k?'me':''}"><i style="background:${l.c};color:${l.k}">${l.num}</i><b>${esc(s.nick)}${i==net.k?' (jij)':''}</b><small>${s.uid==q.host?'Baas':s.ready?'Klaar':'Nog niet klaar'}</small>${H&&i!=net.k?`<button data-a="kick" data-k="${i}" aria-label="Verwijder ${esc(s.nick)}">×</button>`:''}</div>`:`<button class="lane free" data-a="lane" data-k="${i}"><i style="background:${l.c};color:${l.k}">${l.num}</i><b>Vrije plek</b><small>${RL.includes(i)?'Computer rijdt':'Blijft leeg'}</small></button>`}).join('')}</div>
     <button class="hub" data-a="track" ${lk}>${mini(T)}<span><b>${TRACKS[T].name}</b><small>${H?'Tik voor een andere baan':'De baas kiest de baan'}</small></span></button>
-    <div class="tiles t6"><button data-a="wis" ${lk}><small>Spel</small>${WL[c.laps]?'Wisselrace':'Rondes'}</button><button data-a="laps" ${lk}><small>${WL[c.laps]?'Tijd':'Rondes'}</small>${WL[c.laps]?'4 × '+heatTxt(WL[c.laps]):c.laps}</button><button data-a="n" ${lk}><small>Auto’s</small>${max(c.n,n)}</button><button data-a="ai" ${lk}><small>Computer</small>${rv[c.ai]}</button><button data-a="mag" ${lk}><small>Magneten</small>${c.mag?'Aan':'Uit'}</button></div>
+    <div class="tiles t6"><button data-a="wis" ${lk}><small>Spel</small>${WL[c.laps]?'Wisselrace':'Rondes'}</button><button data-a="laps" ${lk}><small>${WL[c.laps]?'Tijd':'Rondes'}</small>${WL[c.laps]?'4 × '+heatTxt(WL[c.laps]):c.laps}</button><button data-a="n" ${lk}><small>Auto’s</small>${max(c.n,n)}</button><button data-a="ai" class="lvl" ${lk}>${lvTile(c.ai)}</button><button data-a="mag" ${lk}><small>Magneten</small>${c.mag?'Aan':'Uit'}</button></div>
     ${rc?'<p class="hint">Er is nog een race bezig.</p>':''}${H?`<button class="go" data-a="start">Start de race${n>1?` (${rd} van ${n} klaar)`:''}</button>`:`<button class="go ${my?.ready?'alt':''}" data-a="ready">${my?.ready?'Klaar! Wacht op de baas':'Ik ben klaar'}</button>`}
     <button class="go alt sm" data-a="leave">Hub verlaten</button>`}}
   if(h==drawn)return;drawn=h;const f=document.activeElement?.id,v=f&&$(f)?.value,sc=el.scrollTop;$('onb').innerHTML=h;if((f=='nick'||f=='code')&&$(f)){$(f).value=v;$(f).focus()}el.scrollTop=sc}
@@ -1082,7 +1083,7 @@ $('online').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||b.disa
   else if(a=='leave')leaveHub();else if(a=='ready')net.F.update(R(`hubs/${net.id}/slots/${net.k}`),{ready:!slotsOf(net.hub)[net.k].ready}).catch(()=>{});else if(a=='start'){b.disabled=true;hostStart();setTimeout(()=>{drawn='';drawNet()},1500)}
   else if(a=='lane')takeLane(+b.dataset.k);else if(a=='kick')hostSet('slots/'+b.dataset.k,null);else if(a=='open')hostSet('open',!net.hub.open);else if(a=='qr'){showQr=!showQr;drawNet()}
   else if(a=='copy'){try{await navigator.clipboard.writeText(link());b.textContent='Gekopieerd!'}catch{b.textContent=net.id}}
-  else if(a=='track')hc({track:(c.track+1)%TRACKS.length});else if(a=='wis')hc({laps:WL[c.laps]?5:4});else if(a=='laps')hc({laps:nx(WL[c.laps]?WN:[3,5,10,20],c.laps)});else if(a=='n'){const t=max(1,taken(net.hub).length),v=max(c.n,t);hc({n:v<=t?6:v-1})}else if(a=='ai')hc({ai:(c.ai+1)%3});else if(a=='mag')hc({mag:c.mag?0:1})};
+  else if(a=='track')hc({track:(c.track+1)%TRACKS.length});else if(a=='wis')hc({laps:WL[c.laps]?5:4});else if(a=='laps')hc({laps:nx(WL[c.laps]?WN:[3,5,10,20],c.laps)});else if(a=='n'){const t=max(1,taken(net.hub).length),v=max(c.n,t);hc({n:v<=t?6:v-1})}else if(a=='ai')hc({ai:(c.ai+1)%5});else if(a=='mag')hc({mag:c.mag?0:1})};
 $('online').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='nick'){e.preventDefault();nameOk()}});
 const toHub=()=>{net.race=0;tags([]);menu();net.page='hub';drawNet()};
 $('online').addEventListener('focusin',e=>{if(e.target.id=='code'&&matchMedia('(pointer:coarse)').matches){$('online').classList.add('typing');setTimeout(()=>e.target.scrollIntoView({block:'start'}),60)}});
