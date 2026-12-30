@@ -1043,7 +1043,7 @@ const taken=h=>slotsOf(h).flatMap((q,i)=>q?[i]:[]);
 let listOff=null;
 function openList(){net.page='list';net.err='';drawNet();connect().then(()=>{if(net.page!='list'||listOff)return;const{query,orderByChild,equalTo,limitToLast,onValue,remove}=net.F;
     listOff=onValue(query(R('hubs'),orderByChild('open'),equalTo(true),limitToLast(30)),s=>{const L=[];s.forEach(c=>{const h=c.val(),n=slotsOf(h).filter(Boolean).length;if(n)L.push({id:c.key,...h,n});else if(srv()-h.made>60000)remove(R('hubs/'+c.key)).catch(()=>{})});
-      net.list=L.sort((a,b)=>(a.n==NL)-(b.n==NL)||busy(a)-busy(b)||b.n-a.n);if(net.page=='list')drawNet()},fail);
+      net.all=L;vet()},fail);
     if(net.want){const w=net.want;net.want=null;joinHub(w)}}).catch(fail)}
 const closeList=()=>{if(listOff){listOff();listOff=null}};
 function fail(e){console.warn(e);net.err=String(e?.message||e)=='setup'?'Online racen staat nog niet aan. Vul eerst config.js in.':'Geen verbinding. Check je internet en probeer het nog eens.';drawNet()}
@@ -1057,8 +1057,8 @@ async function quick(){for(const h of(net.list||[]).filter(h=>h.n<NL&&!busy(h)))
 function guard(k){const F=net.F,p=`hubs/${net.id}/slots/${k}`;F.onDisconnect(R(`pos/${net.id}/${k}`)).remove();F.onDisconnect(R(p)).remove()}
 function enter(id,k){closeList();net.touch=Date.now();net.id=id;net.k=k;net.page='hub';net.err='';net.solo={track:set.track,n:set.n,wis:set.wis,heat:set.heat,laps:set.laps,ai:set.ai,mag:set.mag,lane:set.lane};net.hub=null;net.seen=undefined;net.buf={};net.raw={};guard(k);
   try{history.replaceState(null,'','#'+id)}catch{}
-  net.subs=[net.F.onValue(R('hubs/'+id),s=>hubChanged(s.val()),fail),net.F.onValue(R('pos/'+id),s=>posChanged(s.val()||{}),()=>{})];drawNet()}
-async function retake(){const S=slotsOf(net.hub);guard(net.k);try{await net.F.set(R(`hubs/${net.id}/slots/${net.k}`),{...me4(),ready:!!S[net.k]?.ready})}catch{leaveHub('Je baan is ingenomen terwijl je weg was.')}}
+  net.subs=[net.F.onValue(R('hubs/'+id),s=>hubChanged(s.val()),fail),net.F.onValue(R('pos/'+id),s=>posChanged(s.val()||{}),()=>{})];setTimeout(beat,1500);drawNet()}
+async function retake(){const S=slotsOf(net.hub);const id=net.id,k=net.k;try{await net.F.set(R(`hubs/${id}/slots/${k}`),{...me4(),ready:!!S[k]?.ready});if(net.id==id&&net.k==k)guard(k)}catch{leaveHub('Je baan is ingenomen terwijl je weg was.')}}
 function hubChanged(h){if(!net.id)return;if(!h)return leaveHub('Deze hub is gesloten.');net.hub=h;const S=slotsOf(h);
   if(S[net.k]?.uid!=net.uid){if(net.on)return leaveHub('Je bent uit de hub.');return}
   // the host is gone: the first remaining player takes over
@@ -1071,7 +1071,7 @@ function hubChanged(h){if(!net.id)return;if(!h)return leaveHub('Deze hub is gesl
   drawNet()}
 const amHost=()=>net.hub?.host==net.uid;
 function leaveHub(why=''){const{id,k}=net;net.subs.forEach(f=>f());net.subs=[];const S=slotsOf(net.hub),mine=S[k]?.uid==net.uid,last=mine&&S.filter(Boolean).length==1;net.id=null;net.race=0;net.hub=null;
-  if(mine){const F=net.F;F.onDisconnect(R(`hubs/${id}/slots/${k}`)).cancel();F.onDisconnect(R(`pos/${id}/${k}`)).cancel();F.remove(R(`pos/${id}/${k}`)).catch(()=>{});F.remove(R(`hubs/${id}/slots/${k}`)).then(()=>last&&F.remove(R('hubs/'+id))).catch(()=>{})}
+  if(mine){const F=net.F;F.remove(R(`pos/${id}/${k}`)).catch(()=>{});F.remove(R(`hubs/${id}/slots/${k}`)).then(()=>{if(net.id!=id){F.onDisconnect(R(`hubs/${id}/slots/${k}`)).cancel();F.onDisconnect(R(`pos/${id}/${k}`)).cancel()}if(last)return F.remove(R('hubs/'+id))}).catch(()=>{})}
   else if(id&&!S[k]){net.F.onDisconnect(R(`hubs/${id}/slots/${k}`)).cancel();net.F.remove(R(`pos/${id}/${k}`)).catch(()=>{})}
   if(net.solo){Object.assign(set,net.solo);net.solo=null}try{history.replaceState(null,'',location.pathname+location.search)}catch{}tags([]);menu();openList();net.err=why;drawNet()}
 const IDLE=600000,WAKE='Ben je er nog? Tik op het scherm, anders sluit deze hub over 1 minuut.';net.touch=Date.now();
@@ -1081,6 +1081,13 @@ async function idle(){if(!net.id||!net.hub||!amHost()||net.shut)return;const t=D
   net.shut=1;const id=net.id,S=slotsOf(net.hub);try{await Promise.all(S.map((s,k)=>s&&k!=net.k&&net.F.remove(R(`hubs/${id}/slots/${k}`))))}catch{}
   net.shut=0;if(net.id==id){leaveHub('Je hub is gesloten, omdat je 10 minuten niets deed.');setTimeout(()=>net.F.remove(R('hubs/'+id)).catch(()=>{}),1500)}}
 for(const n of['pointerdown','keydown'])addEventListener(n,awake,true);setInterval(idle,10000);document.addEventListener('visibilitychange',()=>document.hidden||idle());
+const beat=()=>{if(net.id&&!net.race&&slotsOf(net.hub)[net.k]?.uid==net.uid)net.F.set(R(`pos/${net.id}/${net.k}`),'h|'+Math.round(srv()/1000)).catch(()=>{})};setInterval(beat,40000);
+const raceEnd=h=>{const L=Math.ceil(h.cfg.laps-1e-6);return h.go?h.go.at+((WL[L]?WL[L]*HEATS+70:L*13+8)+600)*1000:0};
+async function vet(){const all=net.all||[],seen=net.alive=net.alive||{};if(net.page!='list')return;const now=srv();await Promise.all(all.map(async h=>{
+    if(now-h.made<150000||now<raceEnd(h))return seen[h.id]=now;if(now-(seen[h.id]||0)<4000)return;
+    try{const p=(await net.F.get(R('pos/'+h.id))).val()||{};if(Object.values(p).some(v=>now-(+String(v).split('h|')[1]||0)*1000<200000))seen[h.id]=now;else delete seen[h.id]}catch{}}));
+  if(net.page!='list'||net.all!=all)return;net.list=all.filter(h=>seen[h.id]&&!slotsOf(h).some(s=>s?.uid==net.uid)).sort((a,b)=>(a.n==NL)-(b.n==NL)||busy(a)-busy(b)||b.n-a.n);drawNet()}
+setInterval(()=>net.page=='list'&&net.all&&vet(),30000);
 function takeLane(k){const o=net.k,S=slotsOf(net.hub);if(S[k]||k==o)return;const F=net.F,p=`hubs/${net.id}/slots/`;F.onDisconnect(R(p+o)).cancel();net.k=k;
   F.update(R(`hubs/${net.id}/slots`),{[k]:me4(),[o]:null}).then(()=>guard(k)).catch(()=>{net.k=o;guard(o);drawNet()})}
 const hostSet=(p,v)=>net.F.set(R(`hubs/${net.id}/${p}`),v).catch(()=>{});
