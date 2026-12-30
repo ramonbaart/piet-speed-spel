@@ -1105,7 +1105,7 @@ function joinBar(){joinList();const on=pg=='setup'&&mode=='menu'&&!net.page,L=on
 const inTime=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(Error('timeout')),ms))]);
 const openLaps=()=>{const n=set.n;if(n==1)set.n=6;const l=lapsCfg();set.n=n;return l};
 const pin4=()=>{let c='';while(c.length<4)c+=anyOf('23456789');return c};
-async function goRace(priv){audio();net.msg='';const my=net.go=(net.go||0)+1;net.page='wait';net.err='';drawNet();joinBar();
+async function goRace(priv){audio();if(net.id)leaveHub('',1);net.msg='';const my=net.go=(net.go||0)+1;net.page='wait';net.err='';drawNet();joinBar();
   try{const id=await inTime((async()=>{await connect();for(let t=0;t<6;t++){let id=code4();if(priv){for(let i=0;i<8;i++){id=pin4();const q=(await net.F.get(R('hubs/'+id))).val();if(!q)break;if(!slotsOf(q).some(Boolean)){await net.F.remove(R('hubs/'+id)).catch(()=>{});break}}}const h={host:net.uid,open:!priv,made:net.F.serverTimestamp(),cfg:{track:set.track,laps:openLaps(),ai:set.ai/2,mag:set.mag},slots:{[set.lane]:me4()}};
       try{await net.F.set(R('hubs/'+id),h);if(net.go!=my){net.F.remove(R(`hubs/${id}/slots/${set.lane}`)).then(()=>net.F.remove(R('hubs/'+id))).catch(()=>{});throw Error('late')}return id}catch(e){if(t==5||net.go!=my)throw e}}})(),5000);
     enter(id,set.lane);if(set.n==1)set.n=6;if(!priv)scout()}
@@ -1124,7 +1124,7 @@ async function invite(b){const url=link(),d={title:'Piet Speed Spel',text:net.hu
   catch(e){if(e?.name=='AbortError')return;try{await navigator.clipboard.writeText(url);net.tip='De link is gekopieerd. Stuur hem naar je vriend.'}catch{net.tip=url}drawNet()}}
 const waitAt=()=>amHost()?net.wait||0:net.waitG||0;
 // one phone keeps the clock: whoever made the group, and after him the next player. It also goes on while he still looks at the results.
-function groupTick(){const h=net.hub;if(!net.id||!h)return;const S=slotsOf(h),run=running(h),now=srv(),ready=S.filter(s=>s?.ready);
+function groupTick(){if(net.id&&!net.page)leaveHub('',1);const h=net.hub;if(!net.id||!h)return;const S=slotsOf(h),run=running(h),now=srv(),ready=S.filter(s=>s?.ready);
   if(amHost()){const boss=S.some(s=>s?.uid==h.host&&s.ready);if(run||!ready.length||boss){if(net.wait){net.wait=0;beat()}net.rd=''}
     else{const ids=ready.map(s=>s.uid).sort().join();if(!net.wait){net.wait=now+12000;beat()}else if(ids!=net.rd&&ids.length>(net.rd||'').length&&net.wait<now+7000){net.wait=now+7000;beat()}net.rd=ids;
       if(now>=net.wait&&now>(net.goT||0)&&!(document.hidden&&ready.length==1&&ready[0].uid==net.uid)){net.goT=now+4000;hostStart()}}
@@ -1157,7 +1157,7 @@ function enter(id,k){net.touch=Date.now();net.id=id;net.k=k;net.page='wait';net.
 async function retake(){const S=slotsOf(net.hub);const id=net.id,k=net.k;try{await net.F.set(R(`hubs/${id}/slots/${k}`),{...me4(),ready:!!S[k]?.ready});if(net.id==id&&net.k==k)guard(k)}catch{leaveHub('Je baan is ingenomen terwijl je weg was.')}}
 function hubChanged(h){if(!net.id)return;if(!h)return leaveHub('Deze race is gestopt.');net.hub=h;const S=slotsOf(h);
   {const now=S.filter(Boolean).map(s=>s.uid),w=net.had&&S.find(s=>s&&s.uid!=net.uid&&!net.had.includes(s.uid));net.had=now;if(w&&!net.race){net.hi={n:w.nick,t:srv()};beep(660,.15)}}
-  if(S[net.k]?.uid!=net.uid){if(net.on)return leaveHub('De baas is gestopt. Deze race is voorbij.');return}
+  if(S[net.k]?.uid!=net.uid){const j=S.findIndex(s=>s?.uid==net.uid);if(j>=0||Date.now()-(net.mvT||0)<5000){if(j>=0&&Date.now()-(net.mvT||0)>5000){net.k=j;guard(j);hubChanged(h)}return}if(net.on)return leaveHub('De baas is gestopt. Deze race is voorbij.');return}
   // the host is gone: the first remaining player takes over
   if(!S.some(s=>s?.uid==h.host)&&S.find(Boolean).uid==net.uid)net.F.set(R(`hubs/${net.id}/host`),net.uid).catch(()=>{});
   const c=h.cfg,ch=amHost()?set.lane!=net.k:['track','mag'].some(q=>set[q]!=c[q])||set.ai!=dec(c).ai||lapsCfg()!=c.laps||set.lane!=net.k;
@@ -1167,7 +1167,7 @@ function hubChanged(h){if(!net.id)return;if(!h)return leaveHub('Deze race is ges
   if(!net.race&&!running(h)){const M=LNS[max(2,dec(c).n)],out=S.findIndex((q,i)=>q&&!M.includes(i)),to=M.find(i=>!S[i]);if(out==net.k&&to!=null&&!net.moving){net.moving=1;setTimeout(()=>{net.moving=0;if(net.id&&!net.race)takeLane(to)},250)}}
   drawNet()}
 const amHost=()=>net.hub?.host==net.uid;
-function leaveHub(why='',still){const{id,k}=net;net.subs.forEach(f=>f());net.subs=[];const S=slotsOf(net.hub),mine=S[k]?.uid==net.uid,last=mine&&S.filter(Boolean).length==1;net.id=null;net.race=0;net.hub=null;
+function leaveHub(why='',still){if(net.id&&net.hub){const j=slotsOf(net.hub).findIndex(s=>s?.uid==net.uid);if(j>=0)net.k=j}const{id,k}=net;net.subs.forEach(f=>f());net.subs=[];const S=slotsOf(net.hub),mine=S[k]?.uid==net.uid,last=mine&&S.filter(Boolean).length==1;net.id=null;net.race=0;net.hub=null;
   if(mine){const F=net.F;F.remove(R(`pos/${id}/${k}`)).catch(()=>{});F.remove(R(`hubs/${id}/slots/${k}`)).then(()=>{if(net.id!=id){F.onDisconnect(R(`hubs/${id}/slots/${k}`)).cancel();F.onDisconnect(R(`pos/${id}/${k}`)).cancel()}return F.remove(R('hubs/'+id))}).catch(()=>{})}
   else if(id&&!S[k]){net.F.onDisconnect(R(`hubs/${id}/slots/${k}`)).cancel();net.F.remove(R(`pos/${id}/${k}`)).catch(()=>{})}
   if(net.solo){Object.assign(set,net.solo);net.solo=null}try{history.replaceState(null,'',location.pathname+location.search)}catch{}tags([]);net.page='';menu();drawNet();if(!still){net.msg=why;page(net.from||'setup')}}
@@ -1178,8 +1178,8 @@ function idle(){if(!net.id||!net.hub)return;const t=Date.now()-net.touch-(net.ra
   if(t<IDLE){if(t>IDLE-60000&&net.err!=WAKE){net.err=WAKE;drawNet()}return}leaveHub('Je deed 10 minuten niets. Daarom ben je uit de race gehaald.')}
 for(const n of['pointerdown','keydown'])addEventListener(n,awake,true);setInterval(idle,10000);document.addEventListener('visibilitychange',()=>document.hidden||idle());
 const beat=()=>{if(net.id&&(!net.race||net.wait)&&slotsOf(net.hub)[net.k]?.uid==net.uid)net.F.set(R(`pos/${net.id}/${net.k}`),`h|${Math.round(srv()/1000)}|${amHost()?Math.round(net.wait||0):0}`).catch(()=>{})};setInterval(beat,40000);
-function takeLane(k){const o=net.k,S=slotsOf(net.hub);if(S[k]||k==o)return;const F=net.F,p=`hubs/${net.id}/slots/`;F.onDisconnect(R(p+o)).cancel();net.k=k;
-  F.update(R(`hubs/${net.id}/slots`),{[k]:me4(),[o]:null}).then(()=>guard(k)).catch(()=>{net.k=o;guard(o);drawNet()})}
+function takeLane(k){const o=net.k,S=slotsOf(net.hub);if(S[k]||k==o)return;const F=net.F,p=`hubs/${net.id}/slots/`;F.onDisconnect(R(p+o)).cancel();net.k=k;net.mvT=Date.now();
+  F.update(R(`hubs/${net.id}/slots`),{[k]:me4(),[o]:null}).then(()=>{net.mvT=0;if(net.id&&p.includes('/'+net.id+'/'))guard(k);else F.remove(R(p+k)).catch(()=>{})}).catch(()=>{net.mvT=0;if(!net.id)return;net.k=o;guard(o);drawNet()})}
 
 /* the race */
 const seeded=n=>{let s=(n*48271+11)%2147483647||7;for(let i=0;i<5;i++)s=s*16807%2147483647;const f=()=>(f.s=f.s*16807%2147483647)/2147483647;f.s=s;return f};
@@ -1266,9 +1266,9 @@ function drawNet(){const el=$('online'),p=net.page;if(drawGrp()){el.hidden=true;
       ${H&&!run?'':''}<div class="two"><button class="go alt sm" data-a="stop">Terug</button><button class="go alt sm" data-a="invite">Vriend uitnodigen</button></div>`}}
   if(h==drawn)return;const ck=$('clk')?.textContent;drawn=h;const f=document.activeElement?.id,v=f=='nick'&&$('nick')?.value,sc=el.scrollTop;$('onb').innerHTML=h;if(f=='nick'&&$('nick')){$('nick').value=v;$('nick').focus()}if(ck&&$('clk'))$('clk').textContent=ck;el.scrollTop=sc}
 const askName=()=>{net.page='name';net.err='';net.typed=null;drawNet()};
-const nameOk=()=>{const v=$('nick').value.trim()||newNick(),n=cleanNick(v);net.typed=v;if(!v||n!=v.replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,14)){net.err=v?'Kies een andere naam.':'Vul eerst je naam in.';drawNet();return}net.typed=null;set.nick=n;set.named=1;save();nameUI();$('nick').blur();net.page='';drawNet();if(net.want){const w=net.want;net.want=null;joinRace(w)}else page(net.next||'setup')};
+const nameOk=()=>{const v=$('nick').value.trim()||newNick(),n=cleanNick(v);net.typed=v;if(!v||n!=v.replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,14)){net.err=v?'Kies een andere naam.':'Vul eerst je naam in.';drawNet();return}net.typed=null;set.nick=n;set.named=1;save();nameUI();$('nick').blur();if(net.id){net.page='wait';net.F.update(R(`hubs/${net.id}/slots/${net.k}`),{nick:n}).catch(()=>{});drawNet();return}net.page='';drawNet();if(net.want){const w=net.want;net.want=null;joinRace(w)}else page(net.next||'setup')};
 $('grp').onclick=$('online').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;audio();
-  if(a=='edit')editOn();else if(a=='done')editOff();else if(a=='named')nameOk();else if(a=='dice'){$('nick').value=newNick();net.typed=$('nick').value;beep(520,.08)}else if(a=='close'){net.want=null;net.page='';drawNet();try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
+  if(a=='edit')editOn();else if(a=='done')editOff();else if(a=='named')nameOk();else if(a=='dice'){$('nick').value=newNick();net.typed=$('nick').value;beep(520,.08)}else if(a=='close'){net.want=null;net.page=net.id?'wait':'';drawNet();if(net.id)return;try{history.replaceState(null,'',location.pathname+location.search)}catch{}}
   else if(a=='stop')cancelWait();else if(a=='now'){b.disabled=true;hostStart()}else if(a=='invite')invite(b);else if(a=='join')joinRace(b.dataset.id)};
 $('jp').onclick=e=>{const b=e.target.closest('button');if(!b)return;audio();b.dataset.id?joinRace(b.dataset.id):page(b.dataset.code?'code':'setup')};
 $('jb').onclick=e=>{const b=e.target.closest('[data-id]');if(b)joinRace(b.dataset.id)};
