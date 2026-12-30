@@ -772,8 +772,8 @@ function camera(dt,asp){if(stage)return stageCam(dt,asp);const me=cars.find(c=>c
       ce=tp(C,[-.25,.745+sin(time*47)*sh,sin(time*31)*sh*.6]);const want=V.mix(q1,[a.x-a.tz*o,a.y+.3,a.z+a.tx*o],.55),dir=V.norm(V.sub(want,ce));
       ldir=snap||!ldir?dir:V.norm(V.mix(ldir,dir,1-Math.exp(-16*dt)));ct=V.add(ce,V.mul(ldir,5));cu=[0,1,0];cf=asp<1?1.3:1.02;snap=0;wasIn=1;return}
     if(wasIn){wasIn=0;snap=1}
-    if(m=='Achter'||m=='In de auto'){const q=pose(me),b=at(me.d-5.6),o=off(me.i);const under=q.y<1?1-ss(4,9,hypot(q.x-BRIDGE.x,q.z-BRIDGE.z)):0;
-      const bx=[b.x-b.tz*o,b.y,b.z+b.tx*o];e=[mix(bx[0],q.x-q.tx*5.6,.35),max(q.y,b.y)+mix(asp<1?3:2.7,1.7,under),mix(bx[2],q.z-q.tz*5.6,.35)];const a=at(me.d+4);t=[a.x-a.tz*o,a.y+.3,a.z+a.tx*o];if(!p)t=V.mix(t,pp,.6);f=asp<1?1.35:1.15;r=me.st=='on'?14:4}
+    if(m=='Achter'||m=='In de auto'){const q=pose(me),o=off(me.i),b=at(me.d-9),a=at(me.d+6),low=q.y<1?1-ss(4,10,hypot(q.x-BRIDGE.x,q.z-BRIDGE.z)):0;
+      e=[b.x-b.tz*o,max(q.y,b.y)+mix(7.2,1.8,low),b.z+b.tx*o];t=[a.x-a.tz*o,a.y+.2,a.z+a.tx*o];if(!p)t=V.mix(t,pp,.6);f=asp<1?1.25:.95;r=p?7:4}
     else if(m=='Start'){const q=pose(me),low=q.y<1&&hypot(q.x-BRIDGE.x,q.z-BRIDGE.z)<9,a=.5+time*.12%1*.0+(cnt||0)*.05,L=asp<1?8.2:7;e=[pp[0]+q.tx*L*cos(a)-q.tz*L*sin(a),pp[1]+(low?1.7:4.4),pp[2]+q.tz*L*cos(a)+q.tx*L*sin(a)];t=[pp[0],pp[1]+(asp<1?1.1:-.1),pp[2]];f=.88;r=9}
     else if(m=='Wissel'){const H2=phase(clock).h;if(H2>1){const q=spell&&spell.s<8?spell:null;if(!q||p2(q)){const n=q?q.nic:[-18,0,-14];t=[n[0]+.5,n[1]+(asp<1?16:14),n[2]];e=[n[0]+5,n[1]+13.5,min(n[2]+(asp<1?27:19),40)];f=asp<1?.95:.8;r=5}else{const[X,Z,w,h]=q.box,F=asp<1?1:.85,D=clamp(max((w+9)/(2*Math.tan(F/2)*asp),(h+12)/(2*Math.tan(F/2))),20,58);t=[X,2,Z-(asp<1?D*.13:D*.06)];e=[X+2,min(38,D*.66+3),min(Z+D*.75,39)];f=F;r=5}}else{t=look3||(H2?pp:[-22,4,-14]);if(H2){t=[t[0],t[1]+(asp<1?2.6:1.2),t[2]];e=[t[0]*.94+4,13,min(t[2]+14.5,37)];f=asp<1?1.12:.9;r=7}else e=[t[0]*.86+4,19+max(0,t[2]+(asp<1?26:21)-37)*.45,min(t[2]+(asp<1?26:21),37)];if(!H2){f=asp<1?1.14:.82;r=4}}}
     else if(m=='Zijlijn'){const l=me.i,b=sin(time*1.1)*.05,q=pose(me),lead=me.st=='on'?1.5+me.v*.06:0,d0=pp[0]-DX(l);
