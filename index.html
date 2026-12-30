@@ -569,7 +569,7 @@ function headMat(h,ex=0){return mm(mm(T(h.x,h.y+ex,h.z),RY(h.yaw)),mm(RX(.18),S(
 
 /* ───────── Race logic ───────── */
 const VMAX=48,ACC=30,BRK=44;
-let set={n:6,track:0,snd:1,song:0,talk:1,rec:{},lane:0,wis:0,heat:180,laps:5,ai:0,mag:1,view:0};try{Object.assign(set,JSON.parse(localStorage.pietspeedspel||'{}'))}catch{}set.track=clamp(set.track|0,0,TRACKS.length-1);if(set.v!=3){if(set.mus===0)set.song=4;set.rec={};delete set.mus;set.v=3}set.song=clamp(set.song|0,0,4);if(!set.cv){set.view=[0,1,2,0,3][set.view|0]||0;set.cv=1}if(!set.rec||typeof set.rec!='object')set.rec={};
+let set={n:6,track:0,snd:1,song:0,talk:1,rec:{},lane:0,wis:0,heat:180,laps:5,ai:0,mag:1,view:0};try{Object.assign(set,JSON.parse(localStorage.pietspeedspel||'{}'))}catch{}set.track=clamp(set.track|0,0,TRACKS.length-1);if(!(set.v>=3)){if(set.mus===0)set.song=4;set.rec={};delete set.mus;set.v=3}if(set.v!=4){set.song=set.song==4?5:0;set.v=4}set.song=clamp(set.song|0,0,5);if(!set.cv){set.view=[0,1,2,0,3][set.view|0]||0;set.cv=1}if(!set.rec||typeof set.rec!='object')set.rec={};
 let mode='menu',thr=0,time=0,clock=0,cars=[],camMode=0,msgT=0,finished=0,shown=0,grip=80,exc=0;
 const prof={};
 function profile(l){const k=l+':'+grip;if(prof[k])return prof[k];const o=off(l),n=P.length,a=new Float32Array(n);
@@ -760,7 +760,7 @@ function drive(e,v,gas,dt,on){const t=ac.currentTime,s=v/VMAX;let g=e.gear;if(g<
   const want=v<.6?(gas?1.05:.6):mix(lo,hi,clamp((s-a)/(b-a),-.35,1));e.rate+=(want-e.rate)*min(1,dt*6);e.load+=((gas?1:0)-e.load)*min(1,dt*7);
   e.s.playbackRate.setTargetAtTime(e.rate,t,.04);e.lp.frequency.setTargetAtTime(380+e.load*560+s*420,t,.06);e.out.gain.setTargetAtTime(on*(.24+.2*e.load+.05*s),t,.08)}
 /* Soundtrack: four original tunes, each computed once in the background. */
-const SONGS=['Party Grid','Polder Polka','Neon Night','Surf Wognum'];
+const SONGS=['Piet Speed','Party Grid','Polder Polka','Neon Night','Surf Wognum'];
 function synthSong(sr,id){
   const S=[{bpm:150,sw:.24,A:'C5:2 F5:2 A5:3 G5:1 F5:2 A5:2 C6:4 | A5:2 .:2 F5:2 G5:2 A5:4 .:4 | Bb5:3 A5:1 G5:2 F5:2 D5:4 F5:4 | E5:2 G5:2 Bb5:2 A5:2 G5:4 .:2 C5:1 E5:1 | C5:2 F5:2 A5:3 G5:1 F5:2 A5:2 C6:4 | D6:3 C6:1 A5:4 F5:2 A5:2 D5:4 | G5:2 Bb5:2 A5:2 G5:2 E5:2 G5:2 C6:2 Bb5:2 | A5:2 F5:2 .:2 C5:2 F5:4 .:4',
     B:'D5:2 .:2 F5:2 .:2 Bb5:6 .:2 | C5:2 .:2 E5:2 .:2 A5:6 .:2 | Bb5:2 A5:2 G5:2 F5:2 G5:4 D5:4 | E5:2 F5:2 G5:2 A5:2 Bb5:4 C6:4 | D6:4 C6:2 Bb5:2 F5:6 .:2 | C6:4 Bb5:2 A5:2 E5:6 .:2 | G5:2 .:1 G5:1 A5:2 Bb5:2 .:1 Bb5:1 C6:2 D6:4 | C6:2 C6:1 C6:1 .:2 C6:2 E6:2 .:2 C6:2 .:2',
@@ -807,16 +807,24 @@ function synthSong(sr,id){
   const dl=Math.floor(3*st*sr),o=new Float32Array(N);let e=0;for(let i=0;i<N;i++){const j=(i-dl+N)%N;o[i]=L[i]+.24*L[j]+.08*L[(j-dl+N)%N]+D[i];e+=o[i]*o[i]}
   const g=.135/Math.sqrt(e/N);for(let i=0;i<N;i++)o[i]=Math.tanh(o[i]*g*1.05)*.95;return o}
 const tapes={};let tapeOn=-1;
-function loadSong(id){if(id in tapes||id>=SONGS.length)return;tapes[id]=null;for(const k in tapes)if(+k!=id&&+k!=tapeOn&&tapes[k])delete tapes[k];
-  const put=d=>{const b=ac.createBuffer(1,d.length,32000);b.getChannelData(0).set(d);tapes[id]=b;if(set.song==id)playSong()},slow=()=>setTimeout(()=>put(synthSong(32000,id)),50);
-  try{const w=new Worker(URL.createObjectURL(new Blob([synthSong.toString()+`;const d=synthSong(32000,${id});postMessage(d,[d.buffer])`],{type:'text/javascript'})));w.onmessage=e=>{put(e.data);w.terminate()};w.onerror=slow}catch{slow()}}
+function loadSong(id){if(!id)return recsOn();if(id in tapes||id>=SONGS.length)return;tapes[id]=null;for(const k in tapes)if(+k!=id&&+k!=tapeOn&&tapes[k])delete tapes[k];
+  const put=d=>{const b=ac.createBuffer(1,d.length,32000);b.getChannelData(0).set(d);tapes[id]=b;if(set.song==id)playSong()},slow=()=>setTimeout(()=>put(synthSong(32000,id-1)),50);
+  try{const w=new Worker(URL.createObjectURL(new Blob([synthSong.toString()+`;const d=synthSong(32000,${id-1});postMessage(d,[d.buffer])`],{type:'text/javascript'})));w.onmessage=e=>{put(e.data);w.terminate()};w.onerror=slow}catch{slow()}}
 function playSong(){const b=tapes[set.song];if(!b)return;song=b;tapeOn=set.song;const t=ac.currentTime;if(musSrc)try{musSrc.stop(t+.05)}catch{}musSrc=ac.createBufferSource();musSrc.buffer=b;musSrc.loop=true;musSrc.connect(musLP);musSrc.start(t+.03);musState=''}
-const pickSong=()=>{set.song=(set.song+1)%(SONGS.length+1);save();audio();if(set.song<SONGS.length)tapes[set.song]?playSong():loadSong(set.song);musUI()};
+const recs={};let recNow='';
+function recsOn(){for(const k of['menu','race'])if(!recs[k]){const el=new Audio('music-'+k+'.m4a'),g=ac.createGain();el.loop=true;el.preload='auto';el.preservesPitch=false;g.gain.value=0;ac.createMediaElementSource(el).connect(g);g.connect(musLP);const R=recs[k]={el,g};
+    // started and paused inside the first tap, so the phone lets the game start it later by itself
+    el.play().then(()=>{if(recNow!=k){el.pause();el.currentTime=0}}).catch(()=>{})}
+  if(musSrc){try{musSrc.stop()}catch{}musSrc=null;tapeOn=-1}musState='';if(navigator.mediaSession&&window.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:'Piet Speed Spel',artist:'GP Wognum'})}
+function recTo(k){if(k==recNow)return;const t=ac.currentTime,o=recs[recNow],n=recs[k];recNow=k;if(o){o.g.gain.setTargetAtTime(0,t,.12);setTimeout(()=>{if(recs[recNow]!=o)o.el.pause()},700)}if(n){if(k=='race')n.el.currentTime=0;n.g.gain.setTargetAtTime(1,t,k=='race'?.02:.3);if(!document.hidden)n.el.play().catch(()=>{})}}
+const REC={menu:[.34,17000,1],count:[.14,900,1],race:[.36,18000,1],last:[.38,18000,1.06],pause:[.12,700,1],off:[0,2000,1]};
+function recMood(m){recTo(m=='race'||m=='last'?'race':m=='menu'||m=='count'||!recNow?'menu':recNow);if(m==musState)return;musState=m;const t=ac.currentTime,[v,f,r]=REC[m];musG.gain.setTargetAtTime(v,t,.15);musLP.frequency.setTargetAtTime(f,t,.12);if(recs[recNow])recs[recNow].el.playbackRate=r}
+const pickSong=()=>{audio();set.song=(set.song+1)%(SONGS.length+1);save();if(set.song)recTo('');if(set.song<SONGS.length)tapes[set.song]?playSong():loadSong(set.song);musUI()};
 const musUI=()=>{const n=SONGS[set.song];document.querySelectorAll('.bM').forEach(x=>x.textContent=n?'Muziek: '+n:'Muziek uit');};
 const musicFromTop=()=>{if(ac&&tapes[set.song])playSong()};
 //            volume, tone, tempo. The last lap speeds up.
 const MOOD={menu:[.3,2600,.94],count:[.14,1200,.94],race:[.36,9000,1],last:[.38,9000,1.1],pause:[.1,700,.94]};
-function music(m){if(!musSrc)return;const on=set.song<SONGS.length,k=m+on;if(k==musState)return;musState=k;const t=ac.currentTime,[v,f,r]=MOOD[m];musG.gain.setTargetAtTime(on?v:0,t,.15);musLP.frequency.setTargetAtTime(f,t,.12);musSrc.playbackRate.setTargetAtTime(r,t,.12)}
+function music(m){if(!set.song)return recs.menu&&recMood(m);if(!musSrc)return;const on=set.song<SONGS.length,k=m+on;if(k==musState)return;musState=k;const t=ac.currentTime,[v,f,r]=MOOD[m];musG.gain.setTargetAtTime(on?v:0,t,.15);musLP.frequency.setTargetAtTime(f,t,.12);musSrc.playbackRate.setTargetAtTime(r,t,.12)}
 function audio(){if(ac){if(ac.state!='running')ac.resume();return}try{ac=new(window.AudioContext||webkitAudioContext)()}catch{return}
   const cp=ac.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=4;cp.connect(ac.destination);mg=ac.createGain();mg.gain.value=set.snd?.5:0;mg.connect(cp);musG=ac.createGain();musG.gain.value=0;musLP=ac.createBiquadFilter();musLP.type='lowpass';musLP.Q.value=.4;musLP.frequency.value=2600;musLP.connect(musG);musG.connect(cp);
   nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;eng=engineVoice();loadSong(set.song)}
@@ -1003,7 +1011,7 @@ const z=$('zone'),setT=()=>{touch=1};let pid=null;
 z.onpointerdown=e=>{pid=e.pointerId;try{z.setPointerCapture(pid)}catch{}setT(e);e.preventDefault()};z.onpointermove=e=>{if(e.pointerId===pid)setT(e)};z.onpointerup=z.onpointercancel=e=>{if(e.pointerId===pid){pid=null;touch=null}};
 const KEYS={ArrowUp:1,KeyW:1,Space:1};const down=new Set(),kk=()=>key=max(0,...[...down].map(k=>KEYS[k]));
 addEventListener('keydown',e=>{if(mode=='menu'||!$('res').hidden)return;if(e.code in KEYS&&(!paused||resumeT>0)){down.add(e.code);kk();e.preventDefault()}else if(e.code=='KeyC'&&!e.repeat)nextView(),say(CAMS[camMode]);else if((e.code=='Escape'||e.code=='KeyP')&&!e.repeat)pauseGame(!paused||resumeT>0)});addEventListener('keyup',e=>{down.delete(e.code);kk()});
-addEventListener('blur',()=>{down.clear();kk();touch=null});document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume();if(document.hidden&&!net.race)pauseGame(true)});addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('blur',()=>{down.clear();kk();touch=null});document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume();{const c=recs[recNow];if(c)document.hidden?c.el.pause():c.el.play().catch(()=>{})}if(document.hidden&&!net.race)pauseGame(true)});addEventListener('contextmenu',e=>e.preventDefault());
 document.querySelectorAll('.bR').forEach(b=>b.onclick=()=>{set.rot=set.rot?0:1;save();snap=1;b.blur()});
 const fsE=()=>document.fullscreenElement||document.webkitFullscreenElement,noFs=()=>{const t='Volledig scherm mag niet op deze telefoon of in deze app. Probeer het in Chrome.';if(mode=='menu'&&$('psheet').hidden)$('gear').click();else if($('psheet').hidden)say('Volledig scherm','Dat mag niet op deze telefoon of in deze app.');for(const n of['note2']){$(n).textContent=t;$(n).hidden=false}};
 document.querySelectorAll('.bF').forEach(b=>b.onclick=async()=>{b.blur();const e=document.documentElement;try{if(fsE())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const q=e.requestFullscreen||e.webkitRequestFullscreen;if(!q)return noFs();await q.call(e)}}catch{noFs()}});
