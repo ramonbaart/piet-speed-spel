@@ -28,7 +28,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #order{display:flex;gap:3px}#order span{width:29px;font-size:14px;line-height:15px;text-align:center;color:#e3e5e6}#order i{display:block;width:26px;height:26px;margin:2px auto 2px;border-radius:50%;font-style:normal;font-size:17px;line-height:26px;font-weight:900;text-shadow:none}
 #order .me{color:#fff;font-weight:900;font-size:16px}#order .me i{box-shadow:0 0 0 2px #17181a,0 0 0 4px #fff}#order .off i{opacity:.35}
 #stat{display:flex;align-items:center;gap:9px;margin-left:16px;height:36px}#plc{padding:0 9px;font-size:25px;line-height:32px;font-weight:900;background:var(--lane);color:var(--lk);text-shadow:none;box-shadow:0 0 0 2px #17181a}
-#app:not(.land) #stat{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 54px);margin:0}#app:not(.land) #msg{top:max(108px,14%)}#app:not(.land) #talk{top:calc(max(10px,env(safe-area-inset-top)) + 98px)}.land #talk{top:calc(max(10px,env(safe-area-inset-top)) + 54px)}
+#app:not(.land) #stat{position:absolute;left:max(12px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 54px);margin:0}#app:not(.land) #msg{top:max(108px,14%)}#app:not(.land) #talk{top:calc(max(10px,env(safe-area-inset-top)) + 98px)}.land #msg{top:62px}.land #talk{top:calc(max(10px,env(safe-area-inset-top)) + 54px)}
 #fsb{margin-left:auto}#line{gap:0;align-items:flex-start;height:44px}#fsb,#vw,#pause{pointer-events:auto;width:44px;height:44px;min-height:0;padding:0;background:none;display:grid;place-items:center;filter:drop-shadow(0 1px 3px #000)}
 #msg{position:absolute;left:0;right:0;top:max(58px,8%);text-align:center;font-weight:900;font-size:30px;line-height:1.05;text-shadow:0 2px 6px #000c;transition:opacity .25s}
 #msg small{display:block;font-size:16px;font-weight:700;margin-top:3px}.short #msg{top:12px;font-size:24px}.short #msg small{font-size:14px}
@@ -511,12 +511,35 @@ function bump(a,b,hard,side){const live=!net.race;
   if(live||b.me)hit(b,hard,side);else if(b.kind=='bot'&&(a.me||a.kind=='bot'&&amHost()))netHit(b,hard,side);else return false;
   if(a.me||b.me)thud();
   if(a.me||b.me)comment('knal',{wie:naam(a.me?b.i:a.i)},.7);return true}
-function contact(){if(mode!='race'||clock<1.5)return;
+// Every car is a box with a weight. A driving car is held by its slot, so it is heavier to push and only comes out when the sideways knock is too strong.
+const HL=1.05,HW=.5,HEAVY=1/1.6,TURN=1/.45;
+function body(c){if(c.st=='on'){const m=carMat(c),o=tp(m,[0,0,0]),q=pose(c),r=q.ry+c.yaw;return{x:o[0],y:o[1],z:o[2],h:[cos(r),-sin(r)],vx:q.tx*c.v,vz:q.tz*c.v,w:0,im:HEAVY,ii:0,q}}
+  return{x:c.p[0],y:c.p[1],z:c.p[2],h:[cos(c.rot[1]),-sin(c.rot[1])],vx:c.vel[0],vz:c.vel[2],w:c.spin[1],im:1,ii:TURN}}
+const corners=b=>[[1,1],[1,-1],[-1,1],[-1,-1]].map(([i,j])=>[b.x+b.h[0]*HL*i-b.h[1]*HW*j,b.z+b.h[1]*HL*i+b.h[0]*HW*j]);
+const within=(b,[x,z])=>{x-=b.x;z-=b.z;return abs(x*b.h[0]+z*b.h[1])<HL+.03&&abs(-x*b.h[1]+z*b.h[0])<HW+.03};
+function strike(A,D){                    // A runs into D: direction, depth and strength of the blow
+  const dx=D.x-A.x,dz=D.z-A.z;if(dx*dx+dz*dz>5.5||abs(A.y-D.y)>.8)return null;let best=9,nx=0,nz=0;
+  for(const b of[A,D])for(const[x,z]of[[b.h[0],b.h[1]],[-b.h[1],b.h[0]]]){const R=b=>abs(b.h[0]*x+b.h[1]*z)*HL+abs(-b.h[1]*x+b.h[0]*z)*HW,s=dx*x+dz*z,o=R(A)+R(D)-abs(s);if(o<=0)return null;if(o<best){best=o;nx=s<0?-x:x;nz=s<0?-z:z}}
+  const t=[...corners(A).filter(p=>within(D,p)),...corners(D).filter(p=>within(A,p))],px=t.length?t.reduce((a,p)=>a+p[0],0)/t.length:(A.x+D.x)/2,pz=t.length?t.reduce((a,p)=>a+p[1],0)/t.length:(A.z+D.z)/2;
+  const arm=b=>(pz-b.z)*nx-(px-b.x)*nz,ra=arm(A),rd=arm(D),rel=(A.vx-D.vx)*nx+(A.vz-D.vz)*nz+A.w*ra-D.w*rd;
+  return{nx,nz,o:best,ra,rd,J:rel>0?1.25*rel/(A.im+D.im+ra*ra*A.ii+rd*rd*D.ii):0}}
+function shove(c,k,J,arm,push){c.vel[0]+=k.nx*J;c.vel[2]+=k.nz*J;c.spin[1]=clamp(c.spin[1]+arm*J*TURN,-15,15);if(abs(J)>12)c.vel[1]=max(c.vel[1],min(6,abs(J)*.22));c.p[0]+=k.nx*push;c.p[2]+=k.nz*push}
+// what the driving car feels: slower, and out of the slot when knocked too hard
+function smack(c,v,out,side){c.v=v;if(out){deslot(c);const q=at(c.d);c.vel[0]-=q.tz*side*7;c.vel[2]+=q.tx*side*7}}
+function wrecks(){const lie=cars.filter(c=>c.st=='off'&&c.t<1.75);
+  for(const w of lie)for(const c of cars){if(c==w||c.show||c.st=='off'&&(c.t>=1.75||c.i>w.i)||c.st=='on'&&w.t<.4)continue;
+    const A=body(c),k=strike(A,body(w));if(!k)continue;
+    if(c.st=='off'){shove(w,k,k.J,k.rd,k.o/2);shove(c,k,-k.J,k.ra,-k.o/2);continue}
+    shove(w,k,k.J,k.rd,k.o+.01);if(k.J<1.5)continue;if(c.me||w.me)thud(min(1,k.J/14));
+    if(c.end||clock-(c.wT??-9)<.3)continue;const q=A.q,f=k.J*HEAVY,along=f*(k.nx*q.tx+k.nz*q.tz),lat=-f*(-k.nx*q.tz+k.nz*q.tx),hold=set.mag?5:3.6,out=abs(lat)>hold||along>17,v=clamp(c.v-along,0,VMAX),side=lat>0?1:-1;
+    if(!net.race||c.me){c.wT=clock;if((c.me||w.me)&&k.J>8)comment('knal',{wie:naam(c.me?w.i:c.i)},.6);if(!out){c.slip+=abs(lat)/hold*.35;c.yv+=side*abs(lat)*.7}smack(c,v,out,side)}
+    else if(c.kind=='bot'&&amHost()){c.wT=clock;const n=c.n+1,m=32+c.i+(out?6:0)+(side>0?12:0)+24*Math.round(v);addHit(c,n,m);net.ev.push({n,m});net.sent=0;net.se=null}}}
+function contact(){if(mode!='race'||clock<1.5)return;wrecks();
   for(const a of cars){if(a.end||a.show)continue;
     if(a.st=='on'){const y=abs(a.yaw),s=Math.sign(a.yaw),b=cars[a.i+s];if(y<.52||!b||!okHit(b))continue;
       let g=(b.d-a.d)%TL;if(g>TL/2)g-=TL;if(g<-TL/2)g+=TL;if(g<-2||g>.7)continue;
       if(bump(a,b,y>.9||b.slip>.6,s)&&(a.me||!net.race))a.v*=.94}
-    else if(a.t<1.2){const u=hypot(a.vel[0],a.vel[2]);if(u<5)continue;
+    else if(a.t<.4){const u=hypot(a.vel[0],a.vel[2]);if(u<5)continue;
       for(const b of cars){if(b==a||!okHit(b))continue;const q=pose(b),x=a.p[0]-q.x,z=a.p[2]-q.z,l=-x*q.tz+z*q.tx;
         if(abs(x*q.tx+z*q.tz)>2.1||abs(l)>1.05||abs(a.p[1]-q.y)>1.1)continue;if(bump(a,b,u>11,l>0?-1:1)){a.vel[0]*=.55;a.vel[2]*=.55;break}}}}}
 function deslot(c){const p=pose(c);c.st='off';c.t=0;c.off++;const u=c.v*.62;c.ov=c.v;c.p=[p.x,p.y+.05,p.z];c.vel=[p.tx*u,7+c.v*.16,p.tz*u];c.rot=[0,p.ry,0];c.spin=[(Math.random()-.5)*9,(Math.random()-.5)*14,(Math.random()-.5)*7];c.v=0;c.slip=0;c.load=0;
@@ -543,11 +566,11 @@ function step(c,dt,go){
       c.lapT=od<0?0:f;if(mode=='race'&&c.lap>=set.laps&&!c.end){c.end=f;c.place=net.race?rank().indexOf(c)+1:++finished;if(c.place==1){exc=1;cheer(1)}if(c.me){say(c.place==1?'Gewonnen!':'Plek '+c.place);cheer(.8);comment(c.place==1?'winst':'verlies',{},1,1)}}}
     if(c.slip>1)deslot(c);
   }else{c.t+=dt;
-    if(c.t<1.25){c.vel[1]-=98*dt;for(let j=0;j<3;j++){c.p[j]+=c.vel[j]*dt;c.rot[j]+=c.spin[j]*dt}
-      const over=inside(c.p),fy=over+.02;if(c.p[1]<fy){c.p[1]=fy;c.vel[1]=abs(c.vel[1])>6?-c.vel[1]*.32:0;const f=Math.exp(-dt*(9));c.vel[0]*=f;c.vel[2]*=f;c.spin=c.spin.map(x=>x*Math.exp(-dt*10));c.rot[0]*=Math.exp(-dt*12);c.rot[2]*=Math.exp(-dt*12)}
+    if(c.t<1.75){c.vel[1]-=98*dt;for(let j=0;j<3;j++){c.p[j]+=c.vel[j]*dt;c.rot[j]+=c.spin[j]*dt}
+      const over=inside(c.p),fy=over+.02;if(c.p[1]<fy){c.p[1]=fy;c.vel[1]=abs(c.vel[1])>6?-c.vel[1]*.32:0;{const hx=cos(c.rot[1]),hz=-sin(c.rot[1]),l=(c.vel[0]*hx+c.vel[2]*hz)*Math.exp(-dt*5),w=(-c.vel[0]*hz+c.vel[2]*hx)*Math.exp(-dt*10);c.vel[0]=hx*l-hz*w;c.vel[2]=hz*l+hx*w}c.spin=c.spin.map(x=>x*Math.exp(-dt*10));c.rot[0]*=Math.exp(-dt*12);c.rot[2]*=Math.exp(-dt*12)}
       const lx=c.p[2]<-6.5?-16:-32.5;if(c.p[0]<lx||c.p[0]>32.5){c.vel[0]*=-.4;c.p[0]=clamp(c.p[0],lx,32.5)}if(c.p[2]<-41.5||c.p[2]>35.4){c.vel[2]*=-.4;c.p[2]=clamp(c.p[2],-41.5,35.4)}
-      if(c.t+dt>=1.25)c.from=[...c.p]
-    }else if(c.t>1.75){const q=pose(c),k=ss(1.75,2.45,c.t);c.p=V.mix(c.from||c.p,[q.x,q.y,q.z],k);c.p[1]+=sin(k*PI)*3;let dr=(q.ry-c.rot[1])%(2*PI);if(dr>PI)dr-=2*PI;if(dr<-PI)dr+=2*PI;c.rot[1]+=dr*min(1,k*.4);
+      if(c.t>1.6)c.from=[...c.p]
+    }else{const q=pose(c),k=ss(1.75,2.45,c.t);c.p=V.mix(c.from||c.p,[q.x,q.y,q.z],k);c.p[1]+=sin(k*PI)*3;let dr=(q.ry-c.rot[1])%(2*PI);if(dr>PI)dr-=2*PI;if(dr<-PI)dr+=2*PI;c.rot[1]+=dr*min(1,k*.4);
       if(c.t>2.5){c.st='on';c.back=clock;c.yaw=c.yv=0;c.slip=0;c.v=0}}}}
 function inside(p){let b=0;for(let i=0;i<P.length;i+=8){const q=P[i];if(abs(q.x-p[0])<HALF&&abs(q.z-p[2])<HALF&&q.y<p[1]+1&&q.y>b)b=q.y}return b}
 const rank=()=>[...cars].sort((a,b)=>(a.end&&b.end)?a.end-b.end:a.end?-1:b.end?1:b.d-a.d);
@@ -629,7 +652,7 @@ function audio(){if(ac){if(ac.state!='running')ac.resume();return}try{ac=new(win
   nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;eng=engineVoice();loadSong(set.song)}
 const beep=(f,t)=>{if(!ac)return;const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;o.type='triangle';v.gain.setValueAtTime(.2,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(v);v.connect(mg);o.start();o.stop(ac.currentTime+t)};
 const crowd=(a,f,l)=>{if(!ac)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),v=ac.createGain(),t=ac.currentTime;s.buffer=nb;s.loop=true;b.type='bandpass';b.Q.value=1.1;b.frequency.setValueAtTime(f[0],t);b.frequency.linearRampToValueAtTime(f[1],t+l*.35);b.frequency.linearRampToValueAtTime(f[0],t+l);v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(a,t+l*.2);v.gain.linearRampToValueAtTime(0,t+l);s.connect(b);b.connect(v);v.connect(mg);s.start();s.stop(t+l)};
-const thud=()=>{beep(95,.22);beep(240,.07)},cheer=a=>quiet||crowd(a*.7,[800,1500],3.4),boo=()=>crowd(.5,[700,380],1.3);
+const thud=(a=1)=>{if(a>.35)beep(95,.22);beep(240,.07)},cheer=a=>quiet||crowd(a*.7,[800,1500],3.4),boo=()=>crowd(.5,[700,380],1.3);
 let scrub;function engines(dt){if(!ac)return;const t=ac.currentTime;if(!scrub){const s=ac.createBufferSource(),b=ac.createBiquadFilter();scrub=ac.createGain();scrub.gain.value=0;s.buffer=nb;s.loop=true;b.type='bandpass';b.frequency.value=900;b.Q.value=1.2;s.connect(b);b.connect(scrub);scrub.connect(mg);s.start()}
   const me=cars.find(c=>c.me),live=me&&!paused&&mode!='menu';scrub.gain.setTargetAtTime(live&&me.st=='on'?clamp(me.load-.5,0,1)*.12:0,t,.07);
   drive(eng,me?me.v:0,live&&thr>.3,dt,live&&!me.end?1:0);
@@ -863,7 +886,7 @@ const seeded=n=>{let s=(n*48271+11)%2147483647||7;for(let i=0;i<5;i++)s=s*16807%
 function startNet(g,c){Object.assign(set,{track:min(c.track,TRACKS.length-1),laps:c.laps,ai:c.ai,mag:c.mag,lane:net.k});net.race=g.race;net.at=g.at;net.grid=g.grid;net.buf={};net.names={};net.sent=0;net.ev=[];net.said={};net.emS={};net.em=0;net.emT=0;slotsOf(net.hub).forEach((s,i)=>{if(s&&g.grid['k'+i]==s.uid)net.names[i]=s.nick});
   net.page='race';start();const lv=[.75,.82,.89][set.ai];cars.forEach(q=>{q.rnd=seeded(g.race*131+q.i*17+3);q.skill=lv+(q.rnd()-.5)*.05;q.kind=q.me?'me':'';q.simT=0;q.offN=0});net.F.update(R(`hubs/${net.id}/slots/${net.k}`),{ready:false}).catch(()=>{});drawNet()}
 const human=i=>{const u=net.grid['k'+i];return!!u&&net.hub?.slots?.[i]?.uid==u};
-function posChanged(v){for(const k in v){if(+k==net.k||net.raw[k]===v[k])continue;net.raw[k]=v[k];const a=v[k].split('|').map(Number);if(a[0]!=net.race)continue;const b=net.buf[k]=net.buf[k]||[];(v[k].split('|')[10]||'').split(',').forEach(q=>{const[n,m]=q.split('.').map(Number);if(n>0&&m>=0&&m<24)addHit(cars[m>>2],n,m&3);else if(m==24&&cars[k]&&cars[k].kn!==n){cars[k].kn=n;tikt(cars[k])}});b.push({t:a[1],d:a[2],v:a[3],yaw:a[4],off:a[5],last:a[6],best:a[7],end:a[8]});heard(+k,a[9]);if(b.length>30)b.shift()}}
+function posChanged(v){for(const k in v){if(+k==net.k||net.raw[k]===v[k])continue;net.raw[k]=v[k];const a=v[k].split('|').map(Number);if(a[0]!=net.race)continue;const b=net.buf[k]=net.buf[k]||[];(v[k].split('|')[10]||'').split(',').forEach(q=>{const[n,m]=q.split('.').map(Number);if(n>0&&m>=0&&m<24)addHit(cars[m>>2],n,m&3);else if(m>=32&&m<1300)addHit(cars[(m-32)%6],n,m);else if(m==24&&cars[k]&&cars[k].kn!==n){cars[k].kn=n;tikt(cars[k])}});b.push({t:a[1],d:a[2],v:a[3],yaw:a[4],off:a[5],last:a[6],best:a[7],end:a[8]});heard(+k,a[9]);if(b.length>30)b.shift()}}
 function send(c,T){const t=performance.now();if(t-net.sent<(c.end?900:125)&&c.off==net.so&&!!c.end==net.se)return;net.sent=t;net.so=c.off;net.se=!!c.end;
   net.F.set(R(`pos/${net.id}/${net.k}`),[net.race,T.toFixed(2),c.d.toFixed(2),(c.st=='off'?c.ov:c.v).toFixed(1),c.yaw.toFixed(2),c.off,c.last.toFixed(2),c.best.toFixed(2),c.end.toFixed(3),net.em,net.ev.filter(q=>T*120-q.n<360).slice(-3).map(q=>q.n+'.'+q.m)].join('|')).catch(()=>{})}
 // Bumps with computer cars: one phone decides and tells the others at which step it happened. Each phone goes back to that step and drives on from there.
@@ -875,7 +898,7 @@ function addHit(c,n,m){if(!c||c.me)return;c.ev=c.ev||[];if(c.ev.some(q=>q.n==n))
 function netHit(b,hard,side){const n=b.n+1,m=(hard?2:0)+(side>0?1:0);b.hitT=clock;addHit(b,n,m);net.ev.push({n,m:b.i*4+m});net.sent=0;net.se=null}
 // empty lanes: the same computer driver on every phone, from the same start number and shared clock
 function botCar(c,T){if(c.kind!='bot'){c.n=c.kind=='net'?Math.round(T/BH):0;c.kind='bot';c.sn=[];c.hi=c.n}let k=0;
-  while((c.n+1)*BH<=T&&k++<1200){if(c.n%24==0){c.sn.push(freeze(c));if(c.sn.length>20)c.sn.shift()}c.n++;clock=c.n*BH;quiet=c.n<=c.hi;for(const e of c.ev||[])if(e.n==c.n&&c.st=='on')hit(c,e.m&2,e.m&1?1:-1);step(c,BH,true)}quiet=0;c.hi=max(c.hi,c.n)}
+  while((c.n+1)*BH<=T&&k++<1200){if(c.n%24==0){c.sn.push(freeze(c));if(c.sn.length>20)c.sn.shift()}c.n++;clock=c.n*BH;quiet=c.n<=c.hi;for(const e of c.ev||[])if(e.n==c.n&&c.st=='on')e.m>=32?smack(c,floor((e.m-32)/24),floor((e.m-32)/6)&1,floor((e.m-32)/12)&1?1:-1):hit(c,e.m&2,e.m&1?1:-1);step(c,BH,true)}quiet=0;c.hi=max(c.hi,c.n)}
 // other people's cars: smoothed between messages and moved ahead to where they are now, so side by side looks the same on every phone
 function netCar(c,T,dt){c.kind='net';const b=net.buf[c.i],L=b?.[b.length-1];
   if(c.st=='off'){if(c.t>1.3&&c.t<1.7&&L.off==c.offN)c.d=L.d;step(c,min(dt,.05),true);return}if(!L)return;
@@ -946,6 +969,6 @@ $('goOn').onclick=()=>{audio();askName()};
 if(!set.nick)set.nick=newNick();
 {const h=location.hash.slice(1).toUpperCase();if(/^[A-Z0-9]{4}$/.test(h)){net.want=h;setTimeout(askName,300)}}
 menu();requestAnimationFrame(t=>{lastT=t;frame(t)});
-window.slot={net,emote,page,hostStart,say(k,d){sayWait=0;comment(k,d,1,1)},talkTick(dt){msgT-=dt;commentary(dt)},verts(){return{world:world.n,cars:carM.map(c=>c.n),heads:headM.reduce((a,h)=>a+h.n,0)}},set,setTrack(n){set.track=n;grid()},winding(){return P.reduce((a,p)=>a+p.k*P.d,0)},get au(){return{ac,mg,eng,get song(){return song}}},get s(){return{mode,clock,cars,TL,q}},sim,profile,contact,start,get TL(){return TL},cam(i){camMode=i;snap=1},eye(e,t,f){dbg=[e,t,f]},force(t){touch=t;thr=t??0}};
+window.slot={net,emote,page,hostStart,say(k,d){sayWait=0;comment(k,d,1,1)},talkTick(dt){msgT-=dt;commentary(dt)},verts(){return{world:world.n,cars:carM.map(c=>c.n),heads:headM.reduce((a,h)=>a+h.n,0)}},set,setTrack(n){set.track=n;grid()},winding(){return P.reduce((a,p)=>a+p.k*P.d,0)},get au(){return{ac,mg,eng,get song(){return song}}},get s(){return{mode,clock,cars,TL,q}},sim,profile,contact,start,poseOf:c=>pose(c),get TL(){return TL},cam(i){camMode=i;snap=1},eye(e,t,f){dbg=[e,t,f]},force(t){touch=t;thr=t??0}};
 }
 </script></body></html>
