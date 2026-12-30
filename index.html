@@ -534,11 +534,11 @@ function wrecks(){const lie=cars.filter(c=>c.st=='off'&&c.t<1.75);
     if(c.end||clock-(c.wT??-9)<.3)continue;const q=A.q,f=k.J*HEAVY,along=f*(k.nx*q.tx+k.nz*q.tz),lat=-f*(-k.nx*q.tz+k.nz*q.tx),hold=set.mag?5:3.6,out=abs(lat)>hold||along>17,v=clamp(c.v-along,0,VMAX),side=lat>0?1:-1;
     if(!net.race||c.me){c.wT=clock;if((c.me||w.me)&&k.J>8)comment('knal',{wie:naam(c.me?w.i:c.i)},.6);if(!out){c.slip+=abs(lat)/hold*.35;c.yv+=side*abs(lat)*.7}smack(c,v,out,side)}
     else if(c.kind=='bot'&&amHost()){c.wT=clock;const n=c.n+1,m=32+c.i+(out?6:0)+(side>0?12:0)+24*Math.round(v);addHit(c,n,m);net.ev.push({n,m});net.sent=0;net.se=null}}}
-function contact(){if(mode!='race'||clock<1.5)return;wrecks();
+function contact(){if(mode!='race'||clock<.15)return;wrecks();
   for(const a of cars){if(a.end||a.show)continue;
     if(a.st=='on'){const y=abs(a.yaw),s=Math.sign(a.yaw),b=cars[a.i+s];if(y<.52||!b||!okHit(b))continue;
       let g=(b.d-a.d)%TL;if(g>TL/2)g-=TL;if(g<-TL/2)g+=TL;if(g<-2||g>.7)continue;
-      if(bump(a,b,y>.9||b.slip>.6,s)&&(a.me||!net.race))a.v*=.94}
+      if(bump(a,b,y>.74||b.slip>.5,s)&&(a.me||!net.race))a.v*=.94}
     else if(a.t<.4){const u=hypot(a.vel[0],a.vel[2]);if(u<5)continue;
       for(const b of cars){if(b==a||!okHit(b))continue;const q=pose(b),x=a.p[0]-q.x,z=a.p[2]-q.z,l=-x*q.tz+z*q.tx;
         if(abs(x*q.tx+z*q.tz)>2.1||abs(l)>1.05||abs(a.p[1]-q.y)>1.1)continue;if(bump(a,b,u>11,l>0?-1:1)){a.vel[0]*=.55;a.vel[2]*=.55;break}}}}}
