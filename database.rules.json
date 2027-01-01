@@ -126,6 +126,16 @@
           }
         }
       }
+    },
+    "stats": {
+      ".read": "auth != null && auth.token.email === 'HIER-HET-ADRES-VAN-RAMON' && auth.token.email_verified === true",
+      "$day": {
+        ".validate": "$day.matches(/^20[2-9][0-9]-[01][0-9]-[0-3][0-9]$/)",
+        "$k": {
+          ".write": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1",
+          ".validate": "$k.matches(/^(v|i|u[0-2][0-9]|t[0-9]|t1[0-9]|m_(app|browser)|d_(iphone|ipad|android|computer)|b_(chrome|safari|firefox|samsung|edge|opera|inapp|anders)|r_(direct|google|zoek|facebook|youtube|site)|[sk]_(alleen|online|grandprix))$/)"
+        }
+      }
     }
   }
 }

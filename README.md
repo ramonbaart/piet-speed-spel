@@ -7,6 +7,7 @@ A 3D slot car race for up to six players in the browser.
 | `index.html` | The whole game |
 | `config.js` | Your Firebase settings |
 | `database.rules.json` | Access rules, to paste into Firebase |
+| `cijfers.html` | Private page with visitor numbers, behind a Google login |
 
 ## Online racing
 
