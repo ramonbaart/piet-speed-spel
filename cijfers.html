@@ -11,7 +11,7 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.35 "Saira Condensed","Arial Narrow",Arial,sans-serif;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 main{max-width:1000px;margin:0 auto}
 h1,h2,.g b,button{font-family:"Pixelify Sans","Saira Condensed",Arial,sans-serif;font-weight:700}
-h1{font-size:32px;line-height:1.05;margin:0}h2{font-size:22px;line-height:1.1;margin:0 0 12px}p{margin:0}
+h1,h2{font-family:"Saira Condensed",Arial,sans-serif;font-weight:900}h1{font-size:34px;line-height:1.05;margin:0}h2{font-size:22px;line-height:1.1;margin:0 0 12px}p{margin:0}
 [hidden]{display:none!important}
 button{min-height:48px;padding:0 16px;border:3px solid #17181a;border-radius:0;background:#44464b;color:var(--ink);font-size:18px;cursor:pointer;box-shadow:inset 0 -4px #292b2f}
 button.hoofd{background:#e5281f;box-shadow:inset 0 -5px #9c1210;outline:2px solid #fff;outline-offset:-5px;font-size:22px;min-height:60px;width:100%}
@@ -30,6 +30,7 @@ button:focus-visible{outline:3px solid #fabe20;outline-offset:2px}
 .v{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px;margin-top:10px}section.br{grid-column:1/-1}
 .rij{display:grid;grid-template-columns:118px minmax(0,1fr) 86px;gap:10px;align-items:center;min-height:32px}.rij i{display:block;height:14px;background:var(--staaf);border-radius:0 4px 4px 0;min-width:2px}.rij i.nul{background:none}
 .rij em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.rij small{color:var(--zacht);font-size:15px}
+.dik{grid-template-columns:136px minmax(0,1fr) 78px;line-height:1.1}.dik+.dik{margin-top:8px}.dik span,.dik em{font-weight:700}.sub{display:flex;gap:10px;color:var(--zacht);font-size:16px;padding-left:14px;min-height:25px}.sub em{font-style:normal;color:var(--ink)}.sub+.dik{margin-top:8px}
 .k{position:relative;height:150px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid var(--lijn);border-top:1px dashed var(--lijn)}
 .k button{all:unset;flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}.k i{display:block;width:100%;max-width:24px;background:var(--staaf);border-radius:4px 4px 0 0}
 .k button:hover i,.k button:focus-visible i,.k button.aan i{background:#7ccdf2}
@@ -52,7 +53,15 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,t
 <script type="module">
 const $=i=>document.getElementById(i),FB='https://www.gstatic.com/firebasejs/12.17.1/firebase-';
 const BANEN=["Everland", "De Haak", "De Slak", "De Lus", "De Toren", "De Zwaan", "Het Konijn", "De Kurkentrekker", "De Kerstboom", "De Sleutel", "De Draak", "De Piethon", "De Theepot", "De Slinger", "De Wokkel"];
-const NM={m_app:'App',m_browser:'Browser',d_iphone:'iPhone',d_ipad:'iPad',d_android:'Android',d_computer:'Computer',b_chrome:'Chrome',b_safari:'Safari',b_firefox:'Firefox',b_samsung:'Samsung',b_edge:'Edge',b_opera:'Opera',b_inapp:'Ingebouwd',b_anders:'Anders',r_direct:'Direct of app',r_google:'Google',r_zoek:'Andere zoeker',r_facebook:'Facebook / Insta',r_youtube:'YouTube',r_site:'Andere website',s_alleen:'Alleen',s_online:'Online',s_grandprix:'Grand Prix'};
+const NM={m_app:'App',m_browser:'Browser',b_chrome:'Chrome',b_safari:'Safari',b_firefox:'Firefox',b_samsung:'Samsung',b_edge:'Edge',b_opera:'Opera',b_inapp:'Ingebouwd',b_anders:'Anders',r_direct:'Direct of app',r_google:'Google',r_zoek:'Andere zoeker',r_facebook:'Facebook / Insta',r_youtube:'YouTube',r_site:'Andere website',s_alleen:'Alleen',s_online:'Online',s_grandprix:'Grand Prix'};
+// devices: name on this page, and the rough counter (d_) that it also belongs to
+const TS={iphone:['iPhone','iphone'],ipad:['iPad','ipad'],atel:['Android-telefoon','android'],atab:['Android-tablet','android'],win:['Windows-pc','computer'],mac:['Mac','computer'],linux:['Linux-pc','computer'],chromebook:['Chromebook','computer'],tv:['Televisie','computer'],anders:['Ander apparaat','computer']};
+const OUD={iphone:'iPhone',ipad:'iPad',android:'Android onbekend',computer:'Computer onbekend'};
+// visits per device with the browsers below it; visits with only a rough counter stay visible as "onbekend"
+const toestel=T=>{const R=[],rest={};for(const o in OUD)rest[o]=T['d_'+o]||0;
+  for(const t in TS){const pre='x_'+t+'_',B=Object.keys(T).filter(k=>k.startsWith(pre)).map(k=>{const b=k.slice(pre.length);return[b=='app'?'Geïnstalleerde app':NM['b_'+b]||'Anders',T[k]]}).sort((a,b)=>b[1]-a[1]),n=B.reduce((a,b)=>a+b[1],0);if(n){rest[TS[t][1]]-=n;R.push([TS[t][0],n,B])}}
+  for(const o in rest)if(rest[o]>0){const q=R.find(x=>x[0]==OUD[o]);if(q){q[1]+=rest[o];q[2].push(['Browser onbekend',rest[o]])}else R.push([OUD[o],rest[o],[]])}return R.sort((a,b)=>b[1]-a[1])};
+const perToestel=R=>{const M=Math.max(0,...R.map(r=>r[1])),S=R.reduce((a,r)=>a+r[1],0);return R.length?R.map(([n,x,B])=>`<div class="rij dik"><span>${n}</span><i style="width:${x/M*100}%"></i><em>${nl(x)} <small>${Math.round(x/S*100)}%</small></em></div>${B.map(([m,y])=>`<div class="sub"><span>${m}</span><em>${nl(y)}</em></div>`).join('')}`).join(''):'<p class="leeg">Nog niets geteld.</p>'};
 let data={},per=7,stop=null;
 const vandaag=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Amsterdam'}).format(new Date()),plus=(d,n)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
 const nl=n=>n.toLocaleString('nl-NL'),dag=(d,o={day:'numeric',month:'short'})=>new Date(d+'T12:00:00Z').toLocaleDateString('nl-NL',{timeZone:'UTC',...o});
@@ -75,7 +84,7 @@ function teken(){const D=dagen(),T={};for(const d of D)for(const[k,x]of Object.e
   const stap=D.length>400?'maand':D.length>62?'week':'dag',gr=new Map;for(const d of D){const w=(new Date(d+'T12:00:00Z').getUTCDay()+6)%7,key=stap=='dag'?d:stap=='week'?plus(d,-w):d.slice(0,7)+'-01',q=gr.get(key)||[0,0];q[0]+=data[d]?.v||0;q[1]+=races(data[d]||{});gr.set(key,q)}
   const nm=d=>stap=='dag'?dag(d,{weekday:'short',day:'numeric',month:'short'}):stap=='week'?'Week van '+dag(d):dag(d,{month:'long',year:'numeric'}),G=[...gr],per2=i=>kolommen(G.map(([d,q])=>[nm(d),q[i]]),dag(D[0]),dag(D.at(-1)),i?['race','races']:['bezoek','bezoeken']);
   const uur=Array.from({length:24},(_,h)=>[`${h}:00 tot ${h+1}:00`,T['u'+String(h).padStart(2,'0')]||0]);
-  $('v').innerHTML=(D.length>1?blok('Bezoeken per '+stap,per2(0))+blok('Races per '+stap,per2(1)):'')+blok('Bezoeken per uur',kolommen(uur,'0:00','24:00',['bezoek','bezoeken']),D.length<2)+blok('Soort race',staven(pak('s_'),1))+blok('Apparaat',staven(pak('d_'),1))+blok('App of browser',staven(pak('m_'),1))+blok('Welke browser',staven(pak('b_').filter(r=>r[1]),1))+blok('Waar mensen vandaan komen',staven(pak('r_').filter(r=>r[1]),1))+blok('Races per baan',staven(BANEN.map((n,i)=>[n,T['t'+i]||0]).sort((a,b)=>b[1]-a[1])),1);
+  $('v').innerHTML=(D.length>1?blok('Bezoeken per '+stap,per2(0))+blok('Races per '+stap,per2(1)):'')+blok('Bezoeken per uur',kolommen(uur,'0:00','24:00',['bezoek','bezoeken']),D.length<2)+blok('Soort race',staven(pak('s_'),1))+blok('Bezoeken per apparaat',perToestel(toestel(T)))+blok('Races per apparaat',staven(Object.keys(TS).map(t=>[TS[t][0],T['p_'+t]||0]).filter(r=>r[1]).sort((a,b)=>b[1]-a[1]),1))+blok('App of browser',staven(pak('m_'),1))+blok('Welke browser',staven(pak('b_').filter(r=>r[1]),1))+blok('Waar mensen vandaan komen',staven(pak('r_').filter(r=>r[1]),1))+blok('Races per baan',staven(BANEN.map((n,i)=>[n,T['t'+i]||0]).sort((a,b)=>b[1]-a[1])),1);
   $('tb').innerHTML=D.slice().reverse().slice(0,400).map(d=>{const o=data[d]||{};return`<tr><td>${dag(d,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</td><td>${nl(o.v||0)}</td><td>${nl(races(o))}</td><td>${nl(races(o,'k_'))}</td></tr>`}).join('')}
 const wijs=b=>{const s=b.closest('section'),[n,x]=b.dataset.uit.split('|');s.querySelectorAll('.aan').forEach(q=>q.classList.remove('aan'));b.classList.add('aan');s.querySelector('.uit').innerHTML=`${n}: <b>${x}</b>`};
 for(const e of['click','pointerover','focusin'])$('v').addEventListener(e,q=>{const b=q.target.closest('[data-uit]');if(b)wijs(b)});
