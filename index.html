@@ -99,7 +99,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 h2{margin:0;font-weight:900;font-size:34px;line-height:1}
 .items{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.sheet .item{height:52px;font-size:17px}
 .go.blue{background:#0b86b3;box-shadow:inset 0 -6px #075d7d,inset 0 4px #3db2dc}
-#tags{position:absolute;inset:0;overflow:hidden}#tags span:not(.say)::after{content:"";position:absolute;left:calc(50% + var(--lx,0px));top:calc(100% + var(--ly,0px) - 1px);width:var(--ll,0);height:2px;background:inherit;transform-origin:0 50%;transform:rotate(var(--la,0rad))}#app #tags .kl{min-width:20px;padding:0 3px 1px;font-size:12px;line-height:15px;text-align:center;box-shadow:0 0 0 1.5px #111315!important}#tags span{position:absolute;left:0;top:0;padding:1px 6px 2px;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 0 0 2px #111315}
+#tags{position:absolute;inset:0;overflow:hidden}#app #tags span:not(.say){padding:0 4px 1px;font-size:11px;line-height:15px;box-shadow:0 0 0 1.5px #111315}#tags span{position:absolute;left:0;top:0;padding:1px 6px 2px;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 0 0 2px #111315}
 #online .go.alt{background:#2a2c30;box-shadow:inset 0 -6px #1b1c1f,inset 0 4px #44474c}
 #online .road{padding-top:24px;align-self:start}#online h3{margin:14px 0 6px;font-size:18px;font-weight:700}#online p{margin:6px 0 0}.hint{font-size:15px;color:#b9bdc0}.err{background:#e8322b;padding:8px 10px;font-weight:700}
 .nick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;margin-top:12px}.nick span{grid-column:1/3;font-size:15px;color:#b9bdc0}#online input{height:48px;padding:0 12px;border:0;border-radius:0;background:#f6f4ee;color:#111;font:700 20px "Saira Condensed","Arial Narrow",Arial,sans-serif;user-select:text;-webkit-user-select:text}#online input:focus-visible{outline:3px solid #3db2dc}.nick.one{display:block;margin:14px 0 4px}.nick.one input{width:100%;height:58px;font-size:26px}.as{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:18px}.as span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.as button{background:#2a2c30;flex:none;padding:0 14px;font-size:16px}
@@ -1304,7 +1304,7 @@ const EM=['Haha!','Ik ga winnen!','Kijk uit!','Pak me dan!'];net.said={};net.emS
 function emote(i){const t=performance.now();if(!net.race||t<net.emT)return;net.emT=t+10000;net.em=++net.emN*4+i;net.sent=0;net.se=null;net.said[net.k]={i,t:time};beep(660,.12)}
 function heard(k,n){n|=0;if(!n||net.emS[k]===n)return;net.emS[k]=n;if(time-(net.said[k]?.t??-99)<8)return;net.said[k]={i:n&3,t:time};beep(520,.12)}
 $('emo').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-e]');if(b){e.preventDefault();emote(+b.dataset.e)}});addEventListener('keydown',e=>{const k='1234'.indexOf(e.key);if(k>=0&&e.key.length==1&&net.race&&!e.repeat)emote(k)});
-let vpNow=null;function tags(L){const b=$('tags');while(b.children.length<L.length)b.append(document.createElement('span'));[...b.children].forEach((e,i)=>{const q=L[i];e.hidden=!q;if(!q)return;if(e.textContent!=q.n)e.textContent=q.n;e.className=q.say?'say':q.m?'kl':'';if(!q.say)for(const k of['lx','ly','ll','la'])e.style.setProperty('--'+k,(q[k]||0).toFixed(k=='la'?3:1)+(k=='la'?'rad':'px'));e.style.transform=`translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) translate(-50%,-100%)`;e.style.background=q.c.c;e.style.color=q.c.k})}
+let vpNow=null;function tags(L){const b=$('tags');while(b.children.length<L.length)b.append(document.createElement('span'));[...b.children].forEach((e,i)=>{const q=L[i];e.hidden=!q;if(!q)return;if(e.textContent!=q.n)e.textContent=q.n;e.className=q.say?'say':'';e.style.transform=`translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) translate(-50%,-100%)`;e.style.background=q.c.c;e.style.color=q.c.k})}
 function youTag(){const el=$('you'),me=cars.find(c=>c.me),on=mode!='menu'&&me&&vpNow&&fresh()&&$('res').hidden;if(el.hidden==!!on)el.hidden=!on;if(!on)return;const p=me.st=='on'?pose(me):{x:me.p[0],y:me.p[1],z:me.p[2]},m=vpNow,X=p.x,Y=p.y+1.7,Z=p.z,w=m[3]*X+m[7]*Y+m[11]*Z+m[15],x=(m[0]*X+m[4]*Y+m[8]*Z+m[12])/w,y=(m[1]*X+m[5]*Y+m[9]*Z+m[13])/w,n='Jij: '+me.l.name;
   if(el.firstChild.textContent!=n)el.firstChild.textContent=n;el.style.transform=`translate(${clamp((x*.5+.5)*W,70,W-70).toFixed(1)}px,${clamp((.5-y*.5)*H,W<H?236:150,H-30).toFixed(1)}px) translate(-50%,-100%) translateY(-18px)`}
 const GM=['Hoi!', 'Zullen we beginnen?', 'Ik ga winnen!', 'Wacht even!', 'Oké!', 'Haha!'],GE=['👋', '🏁', '🏆', '⏳', '👍', '😂'];net.gs={};net.gmT=0;
@@ -1316,8 +1316,6 @@ let gzN='';function grpTags(){{const o=inGrp()&&!stage,g=$('gM');if(g.hidden==o)
   if(key!=gzN){gzN=key;b.innerHTML=L.map(i=>{const s=S[i],l=LANES[i];return`<button data-k="${i}" class="${s?i==net.k?'me':'':'fr'}" ${s?'disabled':''} aria-label="${s?esc(s.nick):l.name+' kiezen'}"><span${s?` style="background:${l.c};color:${l.k}"`:''}>${s?i==net.k?'Jij':esc(s.nick):'Vrij'}</span></button>`}).join('')}
   const gx=[];L.forEach((i,n)=>{const p=gAt(i),m=vpNow,pr=(y)=>{const X=p.x,Z=p.z,w=m[3]*X+m[7]*y+m[11]*Z+m[15];return[((m[0]*X+m[4]*y+m[8]*Z+m[12])/w*.5+.5)*W,(.5-(m[1]*X+m[5]*y+m[9]*Z+m[13])/w*.5)*H]},t=pr(p.y+1.3),g=pr(p.y),e=b.children[n],tight=L.length>3,up=tight&&n%2?21:0,h=max(70,g[1]-t[1]+52+up);t[1]-=up;gx[n]=t[0];e.style.height=h+'px';e.style.transform=`translate(${(t[0]-e.offsetWidth/2).toFixed(1)}px,${(t[1]-26).toFixed(1)}px)`});{const sw=W<=H?W:$('grp').offsetLeft,ty=min(...[...b.children].map(e=>+/, ?(-?[\d.]+)px\)/.exec(e.style.transform)[1])),M=L.flatMap((i,n)=>{const q=S[i]&&net.gs[S[i].uid];return q&&time-q.t<=5?[{n:(i==net.k?'Jij':S[i].nick)+': '+GM[q.i]+' '+GE[q.i],c:LANES[i],x:gx[n],t:q.t}]:[]}).sort((a,b)=>a.t-b.t),y0=max(66,ty-8-M.length*42);gBub(M.map((q,i)=>({...q,y:y0+i*42,sw})))}const gap=L.length>1?abs(gx[0]-gx[L.length-1])/(L.length-1):74,wd=Math.round(clamp(gap,34,90))+'px';for(const e of b.children)if(e.style.width!=wd)e.style.width=wd}
 $('gz').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled||!net.hub)return;const k=+b.dataset.k;if(slotsOf(net.hub)[k])return;beep(520+k*40,.1);takeLane(k)};
-// two letters: Ramon Laptop = RL, Sem = Se
-const nmKort=n=>{const w=n.trim().split(/\s+/).map(a=>[...a]);return w.length>1?w[0][0]+w[w.length-1][0]:w[0].slice(0,2).join('')};
 let tagM={},tagT=0,tagR=[],tagRT=0;
 const tagP=(X,Y,Z)=>{const m=vpNow,w=m[3]*X+m[7]*Y+m[11]*Z+m[15];return w<.5?null:[((m[0]*X+m[4]*Y+m[8]*Z+m[12])/w*.5+.5)*W,(.5-(m[1]*X+m[5]*Y+m[9]*Z+m[13])/w*.5)*H]};
 function carBox(c){const p=c.st=='on'?pose(c):{x:c.p[0],y:c.p[1],z:c.p[2],tx:1,tz:0},b=[1e9,1e9,-1e9,-1e9];
@@ -1330,35 +1328,33 @@ function tagMap(me){rW=Math.ceil(W/TG);rH=Math.ceil(H/TG);if(tagW.length!=rW*rH)
     for(let y=y0;y<=y1;y++){const t=y*TG,u=t+TG;let l=1e9,r=-1e9;for(let k=0;k<4;k++){const p=Q[k],q=Q[k+1&3];for(const v of[p,q])if(v[1]>=t&&v[1]<=u){l=min(l,v[0]);r=max(r,v[0])}for(const Y of[t,u])if((p[1]-Y)*(q[1]-Y)<0){const x=p[0]+(q[0]-p[0])*(Y-p[1])/(q[1]-p[1]);l=min(l,x);r=max(r,x)}}
       for(let x=max(0,floor(l/TG)),z=min(rW-1,floor(r/TG));x<=z;x++)tagW[y*rW+x]=max(tagW[y*rW+x],g)}}a=c;b=e}}
 const tagIn=r=>{let n=0;for(let y=max(0,floor(r[1]/TG)),b=min(rH-1,floor(r[3]/TG));y<=b;y++)for(let x=max(0,floor(r[0]/TG)),c=min(rW-1,floor(r[2]/TG));x<=c;x++)n+=tagW[y*rW+x];return n};
-function tagFit(L){const now=performance.now()/1000,dt=clamp(now-tagT,0,.1),calm=mode=='count'||swapping(),B=cars.map(carBox).filter(Boolean),N=L.filter(q=>!q.say),wd=n=>[...n].length*6.9+14,full=q=>[q.x-wd(q.n)/2,q.y-22,q.x+wd(q.n)/2,q.y];if(now-tagT>1)tagM={};tagT=now;if(!N.length)return;
+function tagFit(L){const now=performance.now()/1000,dt=clamp(now-tagT,0,.1),calm=mode=='count'||swapping(),B=cars.map(carBox).filter(Boolean),N=L.filter(q=>!q.say),TH=16,wd=n=>[...n].length*5.5+9,full=q=>[q.x-wd(q.n)/2,q.y-TH,q.x+wd(q.n)/2,q.y];if(now-tagT>1)tagM={};tagT=now;if(!N.length)return;
   for(const q of N){const t=tagM[q.id]||(tagM[q.id]={t:-9,x:0,y:0,key:'',c:0}),me=B.find(o=>o.id==q.id),near=t.b?7.5:6,g=t.b?10:2,f=full(q);
     if(!calm&&(B.some(o=>o.id!=q.id&&(me&&hypot(o.p.x-me.p.x,o.p.y-me.p.y,o.p.z-me.p.z)<near||tagH(f,o.b,g)))||N.some(o=>o!=q&&tagH(f,full(o),g))))t.t=now;
     t.b=!calm&&now-t.t<.8;q.T=t}
   const P=[];if(!$('you').hidden){const r=$('you').getBoundingClientRect();P.push([r.left,r.top-8,r.right,r.bottom+14])}
   // buttons and the race bar, looked up twice a second
   if(now-tagRT>.5||now<tagRT){tagRT=now;tagR=['order','stat','pause','emo','pad','talk'].map(k=>$(k)).filter(e=>e&&e.offsetWidth&&getComputedStyle(e).opacity>.1).map(e=>{const r=e.getBoundingClientRect();return[r.left,r.top,r.right,r.bottom]})}
+  // cars on the outer lanes choose first, so they get the side they drive on
   const me=cars.find(c=>c.me);if(me&&N.some(q=>q.T.b))tagMap(me);
-  for(const q of N.sort((a,b)=>calm?a.y-b.y||a.x-b.x:a.id-b.id)){const t=q.T,X=q.x,Y=q.y,fw=wd(q.n),c=cars.find(c=>c.id==q.id);let tx=0,ty=0,sm=false;
-    if(calm){for(let i=0;i<14;i++){const r=[X-fw/2,Y+ty-24,X+fw/2,Y+ty],o=P.find(o=>tagH(r,o,1))||B.find(o=>o.id!=q.id&&tagH(r,o.b,1))?.b;if(!o)break;ty=o[1]-2-Y}ty=max(ty,-H*.3);t.key=''}
+  for(const q of N.sort((a,b)=>calm?a.y-b.y||a.x-b.x:b.o-a.o||a.id-b.id)){const t=q.T,X=q.x,Y=q.y,fw=wd(q.n),c=cars.find(c=>c.id==q.id);let tx=0,ty=0;
+    if(calm){for(let i=0;i<14;i++){const r=[X-fw/2,Y+ty-TH-2,X+fw/2,Y+ty],o=P.find(o=>tagH(r,o,1))||B.find(o=>o.id!=q.id&&tagH(r,o.b,1))?.b;if(!o)break;ty=o[1]-2-Y}ty=max(ty,-H*.3);t.key=''}
     else if(t.b){let best=1e9,bk='',cur=null;
-      // try places left and right of the road, a bit further on or back, further out, and above the road; the cheapest wins and a card stays where it is unless another place is clearly better
-      const go=(k,x,y,s)=>{const w=s?24:fw,h=s?17:24,x1=clamp(x,w/2+6,W-w/2-6),y1=clamp(y,h+8,H-8),r=[x1-w/2,y1-h,x1+w/2,y1];let v=tagIn([r[0]-2,r[1]-2,r[2]+2,r[3]+2])*(s?9:6)+(l=>l*.22+max(0,l-150)*2)(hypot(x1-X,y1-Y))+(s?60:0)+(t.key&&s&&!t.s?20:0)-(k==t.key?60:0);
-        for(const o of P)if(tagH(r,o,3))v+=400;for(const o of tagR)if(tagH(r,o,4))v+=400;for(const o of B)if(tagH(r,o.b,2))v+=90;if(k==t.key)cur=[v,x1-X,y1-Y,s];if(v<best){best=v;bk=k;tx=x1-X;ty=y1-Y;sm=s}};
-      for(const s of[false,true]){const w=s?24:fw,h=s?17:24;
-        for(const a of[-1,1])for(const g of[0,-4,4,-8,8]){const e=tagE(c.d+g,a),f=tagE(c.d+g,a,1);if(!e||!f)continue;const l=hypot(f[0]-e[0],f[1]-e[1])||1,nx=(f[0]-e[0])/l,ny=(f[1]-e[1])/l,u=abs(nx)*w/2+abs(ny)*h/2+9;
-          for(const o of[0,26,52]){go(a+'_'+g+'_'+o+s,e[0]+nx*(u+o),e[1]+ny*(u+o)+h/2,s)}}
-        const cx=clamp(floor(X/TG),0,rW-1);let y=floor(Y/TG);for(let n=0;n<4;){while(y>0&&(y>=rH||tagW[y*rW+cx]))y--;if(y<=0)break;go('b'+n+s,X,y*TG,s);n++;y-=3}}
+      // at the side of the road next to the car, left or right, a bit further on or back, or a bit further out; above the road only when there is no side on the screen. The cheapest place wins and a card stays where it is unless another place is clearly better
+      const go=(k,x,y,z)=>{const x1=clamp(x,fw/2+6,W-fw/2-6),y1=clamp(y,TH+8,H-8),r=[x1-fw/2,y1-TH,x1+fw/2,y1];let v=z+tagIn([r[0]-1,r[1]-1,r[2]+1,r[3]+1])*6+hypot(x1-X,y1-Y)*.5-(k==t.key?50:0);
+        for(const o of P)if(tagH(r,o,2))v+=400;for(const o of tagR)if(tagH(r,o,4))v+=400;for(const o of B)if(tagH(r,o.b,2))v+=90;if(k==t.key)cur=[v,x1-X,y1-Y];if(v<best){best=v;bk=k;tx=x1-X;ty=y1-Y}};
+      for(const a of[-1,1])for(const g of[0,-2.5,2.5,-5,5]){const e=tagE(c.d+g,a),f=tagE(c.d+g,a,1);if(!e||!f)continue;const l=hypot(f[0]-e[0],f[1]-e[1])||1,nx=(f[0]-e[0])/l,ny=(f[1]-e[1])/l,u=abs(nx)*fw/2+abs(ny)*TH/2+6;
+        for(const o of[0,18,36])go(a+'_'+g+'_'+o,e[0]+nx*(u+o),e[1]+ny*(u+o)+TH/2,abs(g)*4+o*.4)}
+      const cx=clamp(floor(X/TG),0,rW-1);let y=floor(Y/TG);for(let n=0;n<3;){while(y>0&&(y>=rH||tagW[y*rW+cx]))y--;if(y<=0)break;go('b'+n,X,y*TG,60);n++;y-=3}
       // at least a second and a half in one place, unless it gets really bad there
-      if(bk!=t.key){if(cur&&now-t.kt<1.5&&cur[0]<best+110)[,tx,ty,sm]=cur;else{t.key=bk;t.kt=now}}t.s=sm}else t.key=''
+      if(bk!=t.key){if(cur&&now-t.kt<1.5&&cur[0]<best+110)[,tx,ty]=cur;else{t.key=bk;t.kt=now}}}else t.key=''
     // glide to the new place
-    const f=t.n?1-Math.exp(-9*dt):1;t.x=mix(t.x,tx,f);t.y=mix(t.y,ty,f);t.n=1;q.m=sm;q.x=X+t.x;q.y=Y+t.y;const w=sm?24:fw,h=sm?17:24;P.push([X+tx-w/2,Y+ty-h,X+tx+w/2,Y+ty]);if(sm)q.n=nmKort(q.n);
-    // line from the edge of the card to the roof of the car, measured from the middle of the bottom of the card
-    const px=-t.x,py=Y+5-(q.y-h/2),k=min(1,(w/2-2)/max(.01,abs(px)),(h/2-2)/max(.01,abs(py)));if(k<1&&hypot(t.x,t.y)>8){q.lx=px*k;q.ly=py*k-h/2;q.ll=hypot(px,py)*(1-k);q.la=atan2(py,px)}}}
+    const f=t.n?1-Math.exp(-9*dt):1;t.x=mix(t.x,tx,f);t.y=mix(t.y,ty,f);t.n=1;q.x=X+t.x;q.y=Y+t.y;P.push([X+tx-fw/2,Y+ty-TH,X+tx+fw/2,Y+ty])}}
 function nameTags(){if(introHud())return;signs();grpTags();youTag();if(tr&&!net.race)return bossTag();if(!net.race||!vpNow)return;const L=[],wt=Math.ceil((net.emT-performance.now())/1000);$('emo').classList.toggle('wait',wt>0);const ws=wt>0?String(wt):'';if($('ew').textContent!=ws)$('ew').textContent=ws;
   for(const c of cars){const q=net.said[c.id],say=q&&time-q.t<3.2;if(c.me?!say:!human(c.id))continue;const p=c.st=='on'?pose(c):{x:c.p[0],y:c.p[1],z:c.p[2]},m=vpNow,X=p.x,Y=p.y+1.5,Z=p.z,w=m[3]*X+m[7]*Y+m[11]*Z+m[15],x=(m[0]*X+m[4]*Y+m[8]*Z+m[12])/w,y=(m[1]*X+m[5]*Y+m[9]*Z+m[13])/w,ok=w>1.5&&w<85&&abs(x)<1&&abs(y)<.86;
     // a message always stays on the screen, also when the car itself is out of view
     if(say)L.push({say:1,n:(c.me?'':(net.names[c.id]||'')+'\n')+EM[q.i],c:c.l,x:ok?clamp((x*.5+.5)*W,90,W-90):W/2,y:ok?clamp((.5-y*.5)*H,150,H-40):c.me?H*.36:H*.7});
-    else if(ok&&net.names[c.id])L.push({id:c.id,n:net.names[c.id],c:c.l,x:(x*.5+.5)*W,y:(.5-y*.5)*H})}const sy=L.filter(q=>q.say).sort((a,b)=>b.y-a.y);sy.forEach((q,i)=>{for(let j=0;j<i;j++){const o=sy[j],h=o.n.includes('\n')?62:40;if(abs(o.x-q.x)<170&&q.y>o.y-h)q.y=o.y-h}});tagFit(L);tags(L)}
+    else if(ok&&net.names[c.id])L.push({id:c.id,o:abs(c.i-2.5),n:net.names[c.id],c:c.l,x:(x*.5+.5)*W,y:(.5-y*.5)*H})}const sy=L.filter(q=>q.say).sort((a,b)=>b.y-a.y);sy.forEach((q,i)=>{for(let j=0;j<i;j++){const o=sy[j],h=o.n.includes('\n')?62:40;if(abs(o.x-q.x)<170&&q.y>o.y-h)q.y=o.y-h}});tagFit(L);tags(L)}
 
 /* QR code, version 5, for the join link */
 function qrMatrix(txt){const S=37,b=new TextEncoder().encode(txt);if(b.length>104)return null;const bits=[],put=(v,n)=>{while(n--)bits.push(v>>n&1)};put(4,4);put(b.length,8);b.forEach(x=>put(x,8));put(0,min(4,864-bits.length));while(bits.length%8)bits.push(0);const D=[];for(let i=0;i<bits.length;i+=8)D.push(parseInt(bits.slice(i,i+8).join(''),2));for(let p=236;D.length<108;p^=236^17)D.push(p);
