@@ -133,7 +133,7 @@
         ".validate": "$day.matches(/^20[2-9][0-9]-[01][0-9]-[0-3][0-9]$/)",
         "$k": {
           ".write": "newData.isNumber() && newData.val() === (data.exists() ? data.val() : 0) + 1",
-          ".validate": "$k.matches(/^(v|i|u[0-2][0-9]|t[0-9]|t[1-4][0-9]|m_(app|browser)|d_(iphone|ipad|android|computer)|b_(chrome|safari|firefox|samsung|edge|opera|inapp|anders)|r_(direct|google|zoek|facebook|youtube|site)|[sk]_(alleen|online|grandprix)|p_(iphone|ipad|atel|atab|win|mac|linux|chromebook|tv|anders)|x_(iphone|ipad|atel|atab|win|mac|linux|chromebook|tv|anders)_(app|chrome|safari|firefox|samsung|edge|opera|inapp|anders))$/)"
+          ".validate": "$k.matches(/^(v|i|u[0-2][0-9]|t[0-9]|t[1-4][0-9]|m_(app|browser)|d_(iphone|ipad|android|computer)|b_(chrome|safari|firefox|samsung|edge|opera|inapp|anders)|r_(direct|google|zoek|facebook|youtube|site)|[sk]_(alleen|online|grandprix)|p_(iphone|ipad|atel|atab|win|mac|linux|chromebook|tv|anders)|x_(iphone|ipad|atel|atab|win|mac|linux|chromebook|tv|anders)_(app|chrome|safari|firefox|samsung|edge|opera|inapp|anders)|z|y_(1|3|5|10|20|30)|n_(nieuw|terug|zelfde)|g_[sw][0-3]|q_(tel|her|[1-4])|o_([1-6]|laat)|w_(in|weg)|f_(iphone|ipad|atel|atab|win|mac|linux|chromebook|tv|anders)_(goed|matig|slecht)|e_(geen3d|iphone|ipad|atel|atab|win|mac|linux|chromebook|tv|anders)|c_(gek[01]|t(60|120|180)|n[1-6]|a[0-4]|v[0-2]))$/)"
         }
       }
     }
