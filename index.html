@@ -1327,8 +1327,8 @@ function tagFit(L){const now=performance.now()/1000,dt=clamp(now-tagT,0,.1),calm
   if(!tagX){tagX=document.createElement('canvas').getContext('2d');tagX.font='700 14px '+getComputedStyle($('tags')).fontFamily}
   const wd=n=>tagX.measureText(n).width+12,full=q=>{const w=wd(q.n)/2;return[q.x-w,q.y-24,q.x+w,q.y]},F=new Map(N.map(q=>[q,full(q)]));
   for(const q of N){const t=tagM[q.id]||(tagM[q.id]={k:-1}),a=B.find(o=>o.id==q.id),o=B.find(o=>o.id==mine);
-    // 0 = your car is 14 or more away, 1 = 4 or less
-    const k=calm||!o?0:1-ss(4,14,hypot(o.p.x-a.p.x,o.p.y-a.p.y,o.p.z-a.p.z));t.k=t.k<0?k:t.k+clamp(k-t.k,-dt*1.6,dt*1.6);q.s=1-.67*t.k}
+    // 0 = your car is 36 or more away, 1 = 3 or less; slow in time as well, for a car that comes by on a road beside yours
+    const k=calm||!o?0:1-ss(3,36,hypot(o.p.x-a.p.x,o.p.y-a.p.y,o.p.z-a.p.z));t.k=t.k<0?k:t.k+clamp(k-t.k,-dt*.6,dt*.6);q.s=1-.57*t.k}
   if(calm){const P=[];if(!$('you').hidden){const r=$('you').getBoundingClientRect();P.push([r.left,r.top-8,r.right,r.bottom+14])}
     for(const q of N.sort((a,b)=>a.y-b.y||a.x-b.x)){const f=F.get(q),y0=q.y;for(let i=0;i<14;i++){const r=[f[0],q.y-24,f[2],q.y],o=P.find(o=>tagG(r,o)<1)||B.find(o=>o.b&&o.id!=q.id&&tagG(r,o.b)<1)?.b;if(!o)break;q.y=o[1]-2}q.y=max(q.y,y0-H*.3);P.push([f[0],q.y-24,f[2],q.y])}}}
 function nameTags(){if(introHud())return;signs();grpTags();youTag();if(tr&&!net.race)return bossTag();if(!net.race||!vpNow)return;const L=[],wt=Math.ceil((net.emT-performance.now())/1000);$('emo').classList.toggle('wait',wt>0);const ws=wt>0?String(wt):'';if($('ew').textContent!=ws)$('ew').textContent=ws;
